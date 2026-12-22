@@ -1,169 +1,120 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
-import { Copy, Check, AlertCircle, RefreshCw } from 'lucide-react'
-import { v1, v4, v5, NIL, validate, version } from 'uuid'
+/** UUID / ULID — pick a type, set a count, copy. Validate any UUID in the same card. */
+import { useEffect, useMemo, useState } from 'react'
+import { v1, v4, v5, validate, version } from 'uuid'
 import { ulid } from 'ulid'
+import { RefreshCw } from 'lucide-react'
 import type { ToolProps } from '@/types'
-import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
-import { Workbench, SplitPane, Pane, CodeArea, WbButton, StatusBar, Toolbar, Segmented } from '@/components/domain/Workbench'
-import { CopyBtn, Notice, Row, Empty, TextInput } from '@/components/domain/kit'
+import { Scroll, Column, Page, Field, TextInput, Seg, Btn, CopyBtn, Notice } from '@/components/domain'
 
-type UuidVersion = 'v1' | 'v4' | 'v5' | 'ulid'
+type Kind = 'v1' | 'v4' | 'v5' | 'ulid'
+const NS = { dns: '6ba7b810-9dad-11d1-80b4-00c04fd430c8', url: '6ba7b811-9dad-11d1-80b4-00c04fd430c8' } as const
 
-const DNS_NS = '6ba7b810-9dad-11d1-80b4-00c04fd430c8'
-const URL_NS = '6ba7b811-9dad-11d1-80b4-00c04fd430c8'
+function make(kind: Kind, name: string, ns: keyof typeof NS): string {
+  switch (kind) {
+    case 'v1': return v1()
+    case 'v4': return v4()
+    case 'v5': return v5(name, NS[ns])
+    case 'ulid': return ulid()
+  }
+}
 
-/** UuidUlid: Workbench with live generation, bulk copy, validate pane. */
 export default function UuidUlid({ onOutput, initialState }: ToolProps) {
-  const { t } = useTranslation()
-  const [uuidVersion, setUuidVersion] = useState<UuidVersion>((initialState?.uuidVersion as UuidVersion) ?? 'v4')
-  const [count, setCount] = useState((initialState?.count as number) ?? 5)
-  const [v5Name, setV5Name] = useState((initialState?.v5Name as string) ?? 'example.com')
-  const [v5Ns, setV5Ns] = useState<'dns' | 'url'>('dns')
-  const [generated, setGenerated] = useState<string[]>([])
-  const [validateInput, setValidateInput] = useState('')
-  const [validateResult, setValidateResult] = useState<{ valid: boolean; version?: number } | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [kind, setKind] = useState<Kind>((initialState?.uuidVersion as Kind) ?? 'v4')
+  const [count, setCount] = useState(5)
+  const [name, setName] = useState('example.com')
+  const [ns, setNs] = useState<keyof typeof NS>('dns')
+  const [seed, setSeed] = useState(0) // bump to regenerate random kinds
+  const [check, setCheck] = useState('')
 
-  const generate = useCallback(() => {
-    setError(null)
+  const { ids, error } = useMemo(() => {
     try {
-      const ids = Array.from({ length: count }, () => {
-        switch (uuidVersion) {
-          case 'v1': return v1()
-          case 'v4': return v4()
-          case 'v5': return v5(v5Name, v5Ns === 'dns' ? DNS_NS : URL_NS)
-          case 'ulid': return ulid()
-        }
-      })
-      setGenerated(ids)
-      onOutput({ type: uuidVersion, count }, { ids })
+      if (kind === 'v5' && !name.trim()) return { ids: [] as string[], error: 'Enter a name to hash for UUID v5.' }
+      return { ids: Array.from({ length: count }, () => make(kind, name, ns)), error: '' }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Generation failed')
+      return { ids: [] as string[], error: e instanceof Error ? e.message : 'Generation failed' }
     }
-  }, [uuidVersion, count, v5Name, v5Ns, onOutput])
+  // seed is the regenerate trigger; random kinds must re-run even though it is not read
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, count, name, ns, seed])
 
-  useEffect(() => { generate() }, [uuidVersion, count, v5Name, v5Ns, generate])
+  useEffect(() => {
+    if (ids.length) onOutput({ type: kind, count }, { first: ids[0] })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids])
 
-  const checkValidate = useCallback(() => {
-    const raw = validateInput.trim()
-    if (!raw) return
-    const isValid = validate(raw)
-    setValidateResult({ valid: isValid, version: isValid ? version(raw) : undefined })
-  }, [validateInput])
-
-  const TYPE_OPTIONS = [
-    { value: 'v1' as UuidVersion, label: 'UUID v1', desc: t('crypto.uuid_v1', 'Time-based') },
-    { value: 'v4' as UuidVersion, label: 'UUID v4', desc: t('crypto.uuid_v4', 'Random') },
-    { value: 'v5' as UuidVersion, label: 'UUID v5', desc: t('crypto.uuid_v5', 'Name-based (SHA-1)') },
-    { value: 'ulid' as UuidVersion, label: 'ULID', desc: t('crypto.ulid_desc', 'Sortable') },
-  ]
+  const checkValid = check.trim() ? (validate(check.trim()) ? `Valid UUID v${version(check.trim())}` : null) : undefined
 
   return (
-    <Workbench
-      toolbar={
-        <Toolbar>
-          <Segmented<UuidVersion>
-            label={t('crypto.type', 'Type')}
-            value={uuidVersion}
-            onChange={setUuidVersion}
-            options={TYPE_OPTIONS}
-          />
-        </Toolbar>
-      }
-      status={
-        <StatusBar>
-          {generated.length > 0 && <span className="text-xs font-mono text-d-muted">{generated.length} generated</span>}
-        </StatusBar>
-      }
-    >
-      <SplitPane
-        left={
-          <Pane label={t('crypto.options', 'Options')}>
-            {uuidVersion === 'v5' && (
-              <div className="mb-3 space-y-3">
-                <div>
-                  <label className="text-xs font-medium text-d-ink mb-1 block">{t('common.text', 'Name')}</label>
-                  <TextInput
-                    value={v5Name}
-                    onChange={e => setV5Name(e.target.value)}
-                    className="w-full"
-                    placeholder="example.com"
-                    mono
-                  />
-                </div>
-                <div className="flex gap-2">
-                  {(['dns', 'url'] as const).map((ns) => (
-                    <WbButton
-                      key={ns}
-                      primary={v5Ns === ns}
-                      onClick={() => setV5Ns(ns)}
-                      className="flex-1 h-7 text-xs"
-                    >
-                      {ns.toUpperCase()}
-                    </WbButton>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div className="mb-3">
-              <label className="text-xs font-medium text-d-ink mb-1 block">{t('crypto.count', 'Count')} (1-50)</label>
-              <input
-                type="number" min={1} max={50} value={count} onChange={e => setCount(Math.min(50, Math.max(1, Number(e.target.value))))}
-                className="w-full text-sm border border-d-border rounded-d px-3 py-2 bg-d-raised outline-none focus-visible:border-d-accent font-mono"
-              />
-            </div>
-            <WbButton onClick={() => { analytics.buttonClick('uuid-ulid', 'regenerate'); generate() }} className="w-full">
-              <RefreshCw className="h-3 w-3 inline mr-1" aria-hidden /> {t('common.regenerate', 'Regenerate')}
-            </WbButton>
-            {error && (
-              <Notice tone="error" className="mt-3">
-                <AlertCircle className="h-4 w-4" aria-hidden />
-                {error}
-              </Notice>
-            )}
-            <div className="mt-4 border-t border-d-border pt-4">
-              <label className="text-xs font-medium text-d-ink mb-2 block">{t('crypto.uuid_validate', 'Validate UUID')}</label>
-              <div className="flex gap-2">
-                <TextInput
-                  value={validateInput}
-                  onChange={e => setValidateInput(e.target.value)}
-                  className="flex-1"
-                  placeholder={t('crypto.input_placeholder', 'Paste UUID to validate...')}
-                  mono
-                />
-                <WbButton onClick={checkValidate} className="h-7">Check</WbButton>
-              </div>
-              {validateResult && (
-                <Notice tone={validateResult.valid ? 'ok' : 'error'} className="mt-2">
-                  {validateResult.valid ? <Check className="h-4 w-4" aria-hidden /> : <AlertCircle className="h-4 w-4" aria-hidden />}
-                  {validateResult.valid
-                    ? `${t('crypto.uuid_valid', 'Valid UUID')} v${validateResult.version}`
-                    : t('action.error', 'Invalid UUID')}
-                </Notice>
-              )}
-            </div>
-          </Pane>
-        }
-        right={
-          <Pane
-            label={t('action.output', 'Generated')}
-            actions={generated.length > 0 && <CopyBtn value={generated.join('\n')} label="Copy all" />}
-          >
-            {generated.length > 0 ? (
-              <div className="space-y-1 font-mono text-sm">
-                {generated.map((id, i) => (
-                  <Row key={i} label={`${i + 1}`} value={id} copy mono />
-                ))}
+    <Scroll>
+      <Column width="md">
+        <Seg
+          label="Type"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'v1', label: 'UUID v1' },
+            { value: 'v4', label: 'UUID v4' },
+            { value: 'v5', label: 'UUID v5' },
+            { value: 'ulid', label: 'ULID' },
+          ]}
+          className="self-start"
+        />
+
+        <Page className="flex flex-col gap-4 p-4">
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+            {kind === 'v5' ? (
+              <div className="grid grid-cols-[1fr_auto] gap-3">
+                <Field id="uuid-name" label="Name">
+                  <TextInput id="uuid-name" mono value={name} onChange={(e) => setName(e.target.value)} placeholder="example.com" />
+                </Field>
+                <Field id="uuid-ns" label="Namespace">
+                  <Seg label="Namespace" value={ns} onChange={setNs} options={[{ value: 'dns', label: 'DNS' }, { value: 'url', label: 'URL' }]} />
+                </Field>
               </div>
             ) : (
-              <Empty title={t('crypto.empty_prompt', 'Click Generate to produce IDs')} />
+              <p className="self-end text-xs text-d-muted">{kind === 'v1' ? 'Time-based, includes a timestamp.' : kind === 'v4' ? 'Random.' : kind === 'ulid' ? 'Random and sortable by time.' : ''}</p>
             )}
-          </Pane>
-        }
-      />
-    </Workbench>
+            <Field id="uuid-count" label="Count (1–50)">
+              <TextInput id="uuid-count" type="number" min={1} max={50} value={count} onChange={(e) => setCount(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} className="w-full sm:w-24" />
+            </Field>
+          </div>
+          {kind !== 'v5' && (
+            <Btn variant="primary" onClick={() => { analytics.buttonClick('uuid-ulid', 'regenerate'); setSeed((s) => s + 1) }} className="w-full">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Generate new
+            </Btn>
+          )}
+        </Page>
+
+        {error && <Notice tone="error">{error}</Notice>}
+
+        {ids.length > 0 && (
+          <Page className="flex flex-col p-0">
+            <div className="flex items-center justify-between border-b border-d-border/70 px-4 py-2">
+              <span className="text-xs text-d-muted">{ids.length} generated</span>
+              <CopyBtn value={ids.join('\n')} label="Copy all" />
+            </div>
+            <ol className="divide-y divide-d-border/70">
+              {ids.map((id, i) => (
+                <li key={`${i}-${id}`} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="w-6 shrink-0 text-right font-mono text-xs text-d-muted">{i + 1}</span>
+                  <output className="min-w-0 flex-1 break-all font-mono text-sm">{id}</output>
+                  <CopyBtn value={id} size="sm" />
+                </li>
+              ))}
+            </ol>
+          </Page>
+        )}
+
+        <Page className="flex flex-col gap-3 p-4">
+          <Field id="uuid-check" label="Check a UUID" error={checkValid === null ? 'Not a valid UUID' : undefined}>
+            <TextInput id="uuid-check" mono value={check} onChange={(e) => setCheck(e.target.value)} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellCheck={false} />
+          </Field>
+          {checkValid && <Notice tone="ok">{checkValid}</Notice>}
+        </Page>
+      </Column>
+    </Scroll>
   )
 }

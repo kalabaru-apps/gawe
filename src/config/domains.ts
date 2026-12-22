@@ -8,6 +8,7 @@ const BY_CATEGORY: Record<CategoryId, Domain> = {
   crypto: 'workbench',
   office: 'paper',
   education: 'paper',
+  lifestyle: 'paper',
   image: 'studio',
   visual: 'stage',
 }

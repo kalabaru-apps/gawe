@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 50+ browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 113 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -9,6 +9,8 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kalabaru-apps/gawe)
 
 ## Tools
+
+113 tools in 8 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Encoding & Formatting
 
@@ -25,6 +27,7 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Case Converter | Convert text between camelCase, snake_case, kebab-case, and more |
 | Line Tools | Sort, deduplicate, reverse, and trim lines of text |
 | String Tools | Slugify, escape, and unescape strings (JSON, SQL, regex) |
+| Morse Code | Encode text to Morse code and decode Morse back to text |
 
 ### Crypto & Security
 
@@ -34,9 +37,9 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Password Generator | Generate secure passwords with entropy and strength meter |
 | Bcrypt | Hash and verify passwords with bcrypt |
 | AES Encrypt/Decrypt | Encrypt and decrypt text with AES |
-| JWT Decoder | Decode and inspect JWT tokens: header, payload, expiry |
+| JWT Decoder | Decode and inspect JWT tokens : header, payload, expiry |
 | UUID / ULID Generator | Generate UUIDs (v1, v4, v5) and ULIDs |
-| TOTP / 2FA Generator | Generate time-based one-time passwords for 2FA (testing/dev use) |
+| TOTP / 2FA Generator | Generate time-based one-time passwords for 2FA for testing and app development purposes. |
 | QR Code | Generate QR codes and read them via camera or image upload |
 
 ### Developer Utilities
@@ -53,24 +56,25 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Markdown ↔ HTML | Convert Markdown to HTML and back with live preview |
 | Lorem Ipsum | Generate lorem ipsum placeholder text by words, sentences, or paragraphs |
 | HTTP Reference | HTTP status codes and MIME types quick reference |
-| Markdown Editor | Offline markdown editor: open, edit, and save .md files from local disk |
-| cURL to Code | Convert cURL commands to JS fetch, Axios, Python, Go, and PHP code |
+| Markdown Editor | Offline markdown editor : open, edit, and save .md files from your local disk |
+| cURL to Code | Convert cURL commands to JavaScript fetch, Axios, Python, Go, and PHP code |
 | API Tester | Test HTTP endpoints and webhooks locally — method, headers, body, response viewer |
-| Protobuf & Hex Inspector | Decode protobuf payloads from hex/Base64/file with synced hex dump and optional .proto schema |
-| KTP Mock Generator | Generate fake Indonesian KTP data with structurally valid NIKs for QA/staging |
+| Protobuf & Hex Inspector | Decode protobuf payloads from hex, Base64, or a file — with a synced hex dump and optional .proto schema |
+| KTP Mock Generator | Generate fake Indonesian KTP data with structurally valid NIKs for QA and staging tests |
+| Subnet Calculator | IPv4 network, broadcast, netmask, wildcard, and usable host range from CIDR or a netmask |
+| Linux Permissions | Convert chmod octal modes to rwx notation and back, with a checkbox grid |
 
 ### Image & Document
 
 | Tool | Description |
 | --- | --- |
-| PDF Tools | Merge, split, reorder, rotate, and compress PDF files |
 | PDF ↔ Images | Convert PDF pages to images or combine images into a PDF |
 | Image Converter | Convert images between PNG, JPG, WebP, and AVIF formats |
 | Image Resize | Resize, crop, and compress images in the browser |
 | SVG Tools | Optimize SVGs and generate favicons from SVG or image |
-| Image → Base64 | Convert images to Base64 data URIs for embedding in CSS/HTML |
-| EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG/PNG/HEIC before sharing |
-| PDF Splitter & Merger | Select pages to extract or merge multiple PDFs into one file — fully offline |
+| Image → Base64 | Convert images to Base64 data URIs for embedding in CSS or HTML |
+| EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG, PNG, and HEIC/HEVC images before sharing |
+| PDF Tools | Split, merge, rotate, sign, and compress PDF files — fully offline |
 
 ### Office Productivity
 
@@ -85,14 +89,17 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Word Counter | Count words, characters, sentences, and estimate reading time |
 | Scratchpad | Local notes and quick to-do list, persisted in browser storage |
 | Meeting Cost | Calculate the real cost of a meeting based on attendees and salaries |
-| Pastebin | Local pastebin: save and retrieve text snippets by name |
-| Task Tracker | Offline Kanban board: columns, cards, labels, checklists, due dates |
+| Pastebin | Local pastebin : save and retrieve text snippets by name |
+| Task Tracker | Offline Kanban board : columns, cards, labels, checklists and due dates |
 | Session Timer | Multi-timer stopwatch for tracking billable hours across projects |
 | Text Cleaner | Fix broken text from PDFs and emails: title case, clean spacing, remove junk characters |
 | Speech Timer | Estimate speaking time for scripts and presentations by word count and pace |
-| Working Hours Calculator | Calculate total hours worked with break deductions and overtime |
-| Income Tax Calculator (PPh 21) | Calculate Indonesian income tax, BPJS Kesehatan, and BPJS Ketenagakerjaan |
-| VAT Calculator (PPN) | Calculate Indonesian VAT (PPN) on purchases, inclusive or exclusive of tax |
+| Working Hours Calculator | Calculate total hours worked from start/end times with break deductions and overtime |
+| Income Tax Calculator (PPh 21) | Calculate Indonesian income tax, BPJS Kesehatan, and BPJS Ketenagakerjaan from gross salary or take-home pay |
+| VAT Calculator (PPN) | Calculate Indonesian VAT (PPN) on purchases, both inclusive and exclusive of tax |
+| Loan Calculator | Fixed-rate loan monthly payment, total interest, and full amortization schedule |
+| Bill Splitter | Add tip to a bill and split the total evenly between people |
+| Random Picker | Draw one or more random options from a list, fair and offline |
 
 ### Visual & Design
 
@@ -103,6 +110,16 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Mermaid Diagrams | Render Mermaid flowcharts and diagrams from text |
 | Image Annotator | Annotate and mark up screenshots and images |
 | Color Palette | Color wheel, palette generator, and harmony explorer |
+| Screenshot Frame & Mockup | Pad a screenshot with a gradient background, rounded corners, and shadow, then export PNG |
+| Watermark Studio | Stamp tiled or corner text watermarks on photos, locally |
+| Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
+| Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
+| Visual Image Diff | Compare two images pixel by pixel, highlight changes, and report difference metrics |
+| RGB Histogram | Show the red, green, blue, and brightness distribution of an image to spot clipping and exposure issues |
+| Dither Lab | Dither photos into a few gray steps with Floyd–Steinberg, Bayer, or threshold |
+| OG Card & Banner Generator | Compose social share cards with 6 templates, light or dark theme, a custom logo, and PNG or SVG export |
+| Monogram Logo Maker | Create a letter monogram badge in a circle, square, rounded, or hexagon shape and export SVG |
+| Color Ramp & Design Tokens | Generate a 50–900 shade scale from one color and export CSS variables, Tailwind v4 theme, or DTCG JSON |
 
 ### Education & Study
 
@@ -116,6 +133,37 @@ Offline-first toolbox for developers, students, and office work — 50+ browser 
 | Physics Formula Solver | Solve physics formulas for GLBB, momentum, Ohm's law, and more |
 | Citation Generator | Generate APA, MLA, Chicago citations for books, articles, websites |
 | GPA Calculator | Calculate GPA / IPK using the Indonesian SKS credit system |
+| Fraction Calculator | Add, subtract, multiply, and divide fractions with automatic reduction |
+
+### Lifestyle
+
+| Tool | Description |
+| --- | --- |
+| HIIT Timer, Hydration & Pace | Interval workout timer, water tracker, and running pace math. |
+| Macro TDEE Planner & Grocery List | Compute daily TDEE calories, tune protein/carb/fat % and bundle a shopping checklist. |
+| TDEE, Macro Split, BMI & Running Pace Lab | BMR/TDEE, BMI, macro split, hydration, and race finish splits. |
+| Strength 1RM, Barbell Plates & Log | Estimate 1-rep max, load barbell plates per side, and log PR lifts. |
+| 90m Sleep Cycle & Caffeine Curve | Plan wake and bed times on 90-minute cycles and plot caffeine decay. |
+| V60 Coffee Ratio & Bakers Hydration | Scale pour-over bloom and pours by ratio, or compute sourdough hydration %. |
+| Habit Streak Tracker | Daily habit check-ins with streak tracking and 12-week activity heatmaps. |
+| Off-Grid Solar & Battery Sizer | Size PV wattage, MPPT current, inverter VA & battery bank from loads. |
+| Appliance Electricity Cost & EV Charge Calc | Appliance kWh bills, CO2 footprint, and EV battery charge time and cost. |
+| 3D Print Spool & Cost Lab | Spool tracker, filament job cost estimator, and volumetric flow meter. |
+| DoF, Hyperfocal & ND Optics | Depth of field, hyperfocal distance, and ND stop long-exposure calculator. |
+| Vehicle Fuel MPG / Wh/km & Service Log | Log fuel economy (MPG, L/100km, EV Wh/km) and get due service alerts. |
+| Home Inventory, Serials & Warranty Tracker | Track home assets, serials, insurance totals & warranty expiries with CSV export. |
+| Raised Bed Soil & Companion Planting Guide | Raised-bed soil volume and bags, square-foot crop counts, and companion checks. |
+| Daily Journal & Log | Private mood-tagged daily reflection entries with instant Markdown export. |
+| Recipe Scaler & Grocery Vault | Save recipes, scale kitchen fractions, and merge grocery lists. |
+| Trip & Backpacking Gear Weight Planner | Track gear weight across categories with base vs worn subtotals and a checklist. |
+| Smart Packing List & World Plug/Voltage Guide | Packing checklists by trip length and climate, plus plug, voltage and emergency guide. |
+| Schengen 90/180 Rolling & Passport Check | Check Schengen 90/180-day rolling windows across trips, plus passport validity. |
+| Grade-1 Braille, 6-Dot Cell & NATO Phonetic | Encode and decode Grade-1 Braille with a 6-dot cell and NATO phonetics. |
+| Pet Age, Daily Calories (RER/DER) & Safety | Dog and cat human age, daily kcal and kibble cups, plus chocolate toxicity estimate. |
+| Tabletop RPG Dice Roller & Odds Sim | Roll NdX+M and keep-highest expressions, with probability histograms. |
+| Tournament Knockout & Swiss Standings | Build elimination brackets, round-robin fixtures, and Swiss Buchholz standings. |
+| Emergency Preparedness & CR80 Wallet PDF | Size household water and kcal supplies and print CR80 emergency wallet cards. |
+| International Shoe, Clothing & Ring Converter | Convert US, UK, EU and cm shoe, top and ring sizes. Rough guide. |
 
 The tool list lives in [`src/config/tools.ts`](./src/config/tools.ts) — that file is the source of truth if this table drifts.
 
