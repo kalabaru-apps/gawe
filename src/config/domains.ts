@@ -10,6 +10,8 @@ const BY_CATEGORY: Record<CategoryId, Domain> = {
   education: 'paper',
   lifestyle: 'paper',
   image: 'studio',
+  pdf: 'studio',
+  docs: 'paper',
   visual: 'stage',
 }
 

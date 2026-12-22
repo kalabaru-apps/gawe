@@ -11,8 +11,12 @@ const ACCENTS: Record<string, string> = {
   crypto:   '#f59e0b',
   dev:      '#10b981',
   image:    '#f43f5e',
+  pdf:      '#06b6d4',
+  docs:     '#d946ef',
   office:   '#0ea5e9',
   visual:   '#8b5cf6',
+  education: '#14b8a6',
+  lifestyle: '#84cc16',
 }
 
 export async function GET(req: NextRequest) {

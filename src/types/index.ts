@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'crypto' | 'dev' | 'image' | 'office' | 'visual' | 'education' | 'lifestyle'
+export type CategoryId = 'encoding' | 'crypto' | 'dev' | 'image' | 'office' | 'visual' | 'education' | 'lifestyle' | 'pdf' | 'docs'
 
 export interface CategoryDefinition {
   id: CategoryId

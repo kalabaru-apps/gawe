@@ -1,139 +1,138 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
-import { Copy, Download } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Download } from 'lucide-react'
 import type { ToolProps } from '@/types'
-import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
-import { DropHero, StudioWorkspace, Btn, Section, Stat, Notice, Row, CopyBtn } from '@/components/domain'
+import { Scroll, Column, Section, Seg, Btn, Notice, TextArea, CopyBtn, Field } from '@/components/domain'
+import { FilePicker } from '@/components/tools/shared/FilePicker'
+import { baseName, downloadBlob, formatBytes, loadImage } from '@/lib/image/util'
+import { formatEncoded, parseBase64Image, type EncodeFormat } from '@/lib/image/base64'
+import { useImageItems } from './shared/useImageItems'
 
-interface OutputRow { label: string; value: string }
+type Mode = 'encode' | 'decode'
+const FORMAT_LABELS: { value: EncodeFormat; label: string }[] = [
+  { value: 'datauri', label: 'Data URI' }, { value: 'bare', label: 'Base64 only' }, { value: 'css', label: 'CSS background' }, { value: 'html', label: 'HTML img tag' },
+]
+const SHOW_CHARS = 4000
+const WARN_BYTES = 100 * 1024
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/svg+xml': 'svg' }
 
-function formatBytes(b: number): string {
-  if (b < 1024) return `${b} B`
-  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`
-  return `${(b / 1048576).toFixed(2)} MB`
-}
+export default function ImageBase64({ onOutput, initialState }: ToolProps) {
+  const [mode, setMode] = useState<Mode>(initialState?.mode === 'decode' ? 'decode' : 'encode')
+  const [fmt, setFmt] = useState<EncodeFormat>(FORMAT_LABELS.some((f) => f.value === initialState?.fmt) ? initialState!.fmt as EncodeFormat : 'datauri')
+  const { items, add, clear } = useImageItems({ max: 1, paste: mode === 'encode' })
+  const file = items[0]
+  const [dataUri, setDataUri] = useState('')
+  const [readError, setReadError] = useState('')
+  const [input, setInput] = useState('')
 
-export default function ImageBase64({ onOutput, initialState: _initialState }: ToolProps) {
-  const { t } = useTranslation()
-  const firedRef = useRef(false)
-  const [preview, setPreview] = useState<string | null>(null)
-  const [outputs, setOutputs] = useState<OutputRow[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [fileName, setFileName] = useState('')
-  const [originalSize, setOriginalSize] = useState(0)
+  // Single file: a new pick replaces the old one.
+  const pick = async (files: File[]) => { clear(); setDataUri(''); setReadError(''); await add(files.slice(0, 1)) }
 
-  const handleFile = useCallback((files: File[]) => {
-    const file = files[0]
+  useEffect(() => {
     if (!file) return
-    setFileName(file.name)
-    setOriginalSize(file.size)
-    setError(null)
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      if (!firedRef.current) { analytics.buttonClick('image-base64', 'convert'); firedRef.current = true }
-      const dataUri = e.target?.result as string
-      setPreview(dataUri)
-      const bare = dataUri.split(',')[1]
-      const rows: OutputRow[] = [
-        { label: 'Data URI', value: dataUri },
-        { label: 'Base64 (bare)', value: bare },
-        { label: 'CSS background-image', value: `background-image: url('${dataUri}');` },
-        { label: 'HTML <img> tag', value: `<img src="${dataUri}" alt="${file.name}" />` },
-      ]
-      setOutputs(rows)
-      onOutput({ fileName: file.name, mimeType: file.type }, { dataUriLength: dataUri.length, base64Size: bare.length })
-    }
-    reader.onerror = () => setError(t('image.failed_load', 'Failed to read file'))
-    reader.readAsDataURL(file)
-  }, [onOutput, t])
+    let live = true
+    const r = new FileReader()
+    r.onload = () => { if (live) { setDataUri(String(r.result)); analytics.buttonClick('image-base64', 'encode') } }
+    r.onerror = () => { if (live) setReadError('Could not read this file. Try another one.') }
+    r.readAsDataURL(file.file)
+    return () => { live = false }
+  }, [file])
 
-  const copyAll = async () => {
-    const all = outputs.map(o => `${o.label}:\n${o.value}`).join('\n\n')
-    await navigator.clipboard.writeText(all)
+  const encoded = useMemo(() => (file && dataUri ? formatEncoded(fmt, dataUri, file.file.name) : ''), [file, dataUri, fmt])
+  useEffect(() => {
+    if (file && dataUri) onOutput({ mode: 'encode', fmt }, { fileBytes: file.file.size, encodedLength: dataUri.length })
+  }, [file, dataUri, fmt, onOutput])
+
+  const decoded = useMemo(() => parseBase64Image(input), [input])
+  const decodedUrl = decoded.b64 ? `data:${decoded.mime};base64,${decoded.b64}` : ''
+  const decodedBytes = decoded.b64 ? Math.floor((decoded.b64.length * 3) / 4) - (decoded.b64.endsWith('==') ? 2 : decoded.b64.endsWith('=') ? 1 : 0) : 0
+  const [probe, setProbe] = useState<{ url: string; dims: string; fail: boolean }>({ url: '', dims: '', fail: false })
+  const probed = probe.url === decodedUrl && !!decodedUrl
+  const dims = probed ? probe.dims : ''
+  const decodeFail = probed && probe.fail
+  useEffect(() => {
+    if (!decodedUrl) return
+    let live = true
+    loadImage(decodedUrl).then((i) => { if (live) { setProbe({ url: decodedUrl, dims: `${i.naturalWidth}×${i.naturalHeight}`, fail: false }); onOutput({ mode: 'decode' }, { bytes: decodedBytes }) } })
+      .catch(() => { if (live) setProbe({ url: decodedUrl, dims: '', fail: true }) })
+    return () => { live = false }
+  }, [decodedUrl, decodedBytes, onOutput])
+
+  const downloadDecoded = () => {
+    const bin = atob(decoded.b64)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+    downloadBlob(new Blob([bytes], { type: decoded.mime }), `decoded.${EXT[decoded.mime] ?? decoded.mime.split('/')[1]}`)
   }
 
-  if (!preview) {
-    return (
-      <div className="flex h-full flex-col">
-        {error && <div className="p-4 pb-0"><Notice tone="error">{error}</Notice></div>}
-        <DropHero
-          accept="image/*"
-          onFiles={handleFile}
-          title={t('image.to_base64', 'Image to Base64')}
-          hint="Drop an image here. It stays on your device."
-        />
-      </div>
-    )
-  }
-
-  const base64Size = outputs[1]?.value.length ?? 0
-  const overheadPct = originalSize > 0 ? Math.round(((base64Size / originalSize) - 1) * 100) : 0
-
+  const encodedBytes = encoded.length
   return (
-    <StudioWorkspace
-      rail={
-        <div className="flex h-full flex-col gap-5">
-          <Section title={t('common.info', 'Info')}>
-            <div className="space-y-1.5 text-sm">
-              <Row label={t('common.file', 'File')} value={fileName} />
-              <Row label={t('common.original_size', 'Original')} value={formatBytes(originalSize)} />
-              <Row label={t('image.base64_size', 'Base64')} value={formatBytes(base64Size)} />
-              <Row label={t('image.overhead', 'Overhead')} value={`+${overheadPct}%`} />
-            </div>
-          </Section>
-          <Section title={t('common.actions', 'Actions')}>
-            <div className="flex flex-col gap-2">
-              <Btn onClick={copyAll}>
-                <Copy className="h-3.5 w-3.5" aria-hidden />
-                <span>{t('common.copy_all', 'Copy all')}</span>
-              </Btn>
-              {outputs[0] && (
-                <Btn variant="secondary" onClick={async () => {
-                  const a = document.createElement('a')
-                  a.href = outputs[0].value
-                  a.download = fileName.replace(/\.[^.]+$/, '') + '.txt'
-                  a.click()
-                }}>
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                  <span>{t('common.download_as_file', 'Download as .txt')}</span>
-                </Btn>
-              )}
-            </div>
-          </Section>
-          <div className="mt-auto">
-            <Btn variant="quiet" onClick={() => { setPreview(null); setOutputs([]); firedRef.current = false }}>
-              {t('common.choose_another', 'Choose another file')}
-            </Btn>
-          </div>
-        </div>
-      }
-    >
-      <div className="flex min-h-0 flex-col">
-        <div className="flex items-center justify-between border-b border-d-border px-2 py-2">
-          <Stat label={t('common.original_size', 'Original')} value={formatBytes(originalSize)} tone="display" />
-          <Stat label={t('image.base64_size', 'Base64')} value={formatBytes(base64Size)} tone="display" />
-        </div>
-        <div className="flex-1 overflow-auto p-4">
-          <div className="mx-auto max-w-xl space-y-4">
-            <div className="rounded-d border border-d-border bg-white p-3 flex items-center justify-center min-h-[200px]">
-              <img src={preview} alt={fileName} className="max-w-full max-h-64 object-contain" />
-            </div>
-            <div className="space-y-3">
-              {outputs.map((o) => (
-                <div key={o.label} className="rounded-d border border-d-border bg-d-raised p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-d-muted">{o.label}</span>
-                    <CopyBtn value={o.value} label={t('common.copy', 'Copy')} size="sm" />
+    <Scroll>
+      <Column width="lg">
+        <Seg<Mode> label="Direction" value={mode} onChange={setMode} options={[{ value: 'encode', label: 'Encode image to Base64' }, { value: 'decode', label: 'Decode Base64 to image' }]} />
+
+        {mode === 'encode' ? (
+          <>
+            <section className="flex flex-col gap-2">
+              <FilePicker accept="image/*" onFiles={(f) => void pick(f)} label={file ? 'Change image' : 'Choose an image to encode'}
+                hint="Drop, click, or paste an image. Stays on your device." />
+              <p className="text-sm text-d-muted">Turns an image into text you can paste into code. The text is about a third bigger than the file.</p>
+            </section>
+            <section className="flex flex-col gap-3 rounded-d border border-d-border bg-d-surface p-4">
+              <Section title="Output format">
+                <Seg<EncodeFormat> label="Output format" value={fmt} onChange={setFmt} options={FORMAT_LABELS} />
+              </Section>
+              {!file && <p className="text-sm text-d-muted">Choose an image to see its encoded text here.</p>}
+              {readError && <Notice tone="error">{readError}</Notice>}
+              {file && !file.ok && <Notice tone="error">This browser cannot preview this file, but it can still be encoded.</Notice>}
+              {file && dataUri && (
+                <>
+                  <div className="flex items-center gap-3">
+                    {file.ok && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={file.url} alt="" className="h-16 w-16 rounded-sm border border-d-border bg-white object-contain" />
+                    )}
+                    <p className="min-w-0 text-sm"><span className="block truncate font-medium">{file.file.name}</span>
+                      <span className="text-d-muted">{file.ok ? `${file.w}×${file.h} · ` : ''}{formatBytes(file.file.size)} to {encodedBytes.toLocaleString()} characters ({formatBytes(encodedBytes)})</span></p>
                   </div>
-                  <p className="font-mono text-xs break-all text-d-muted line-clamp-4">{o.value}</p>
+                  {encodedBytes > WARN_BYTES && <Notice tone="info">Over 100 KB of inline data makes a page heavier and slower, and browsers cannot cache it separately. Link the image file instead when you can.</Notice>}
+                  <Field id="b64-out" label="Result" hint={encoded.length > SHOW_CHARS ? `Showing the first ${SHOW_CHARS.toLocaleString()} characters. Copy and Download use the full text.` : undefined}>
+                    <TextArea id="b64-out" mono readOnly rows={6} value={encoded.length > SHOW_CHARS ? `${encoded.slice(0, SHOW_CHARS)}…` : encoded} onFocus={(e) => e.currentTarget.select()} />
+                  </Field>
+                  <div className="flex flex-wrap gap-2">
+                    <CopyBtn value={encoded} size="md" label="Copy" className="min-h-11 sm:min-h-9" />
+                    <Btn className="min-h-11 sm:min-h-9" onClick={() => downloadBlob(new Blob([encoded], { type: 'text/plain' }), `${baseName(file.file.name)}.txt`)}>
+                      <Download className="h-4 w-4" aria-hidden />Download .txt
+                    </Btn>
+                  </div>
+                </>
+              )}
+            </section>
+          </>
+        ) : (
+          <section className="flex flex-col gap-3 rounded-d border border-d-border bg-d-surface p-4">
+            <p className="text-sm text-d-muted">Paste a data URI or plain Base64 text to see the image and save it as a file.</p>
+            <Field id="b64-in" label="Base64 or data URI" error={decoded.error || (decodeFail ? 'The text decodes, but it is not a readable image. It may be cut off.' : undefined)}>
+              <TextArea id="b64-in" mono rows={6} value={input} onChange={(e) => setInput(e.target.value)} placeholder="data:image/png;base64,iVBORw0KGgo…" spellCheck={false} />
+            </Field>
+            {decodedUrl && !decodeFail && (
+              <div className="flex flex-col gap-3">
+                <div className="flex min-h-40 items-center justify-center rounded-d border border-d-border bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={decodedUrl} alt="Decoded image" className="max-h-72 max-w-full object-contain" />
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </StudioWorkspace>
+                <p className="text-sm text-d-muted">{decoded.mime}{dims ? ` · ${dims}` : ''} · {formatBytes(decodedBytes)}</p>
+                <div className="flex gap-2">
+                  <Btn variant="primary" size="lg" onClick={downloadDecoded}><Download className="h-5 w-5" aria-hidden />Download image</Btn>
+                  <Btn size="lg" variant="quiet" onClick={() => setInput('')}>Clear</Btn>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </Column>
+    </Scroll>
   )
 }

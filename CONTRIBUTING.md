@@ -45,7 +45,7 @@ src/
   types/index.ts                 # ToolDefinition, ToolProps, etc.
 ```
 
-Categories are fixed: `encoding`, `crypto`, `dev`, `image`, `office`, `visual`, `education`, `lifestyle`.
+Categories are fixed: `encoding`, `crypto`, `dev`, `image`, `office`, `visual`, `education`, `lifestyle`, `pdf`, `docs`.
 
 ## Adding a new tool
 

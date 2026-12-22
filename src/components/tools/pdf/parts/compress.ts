@@ -140,14 +140,23 @@ async function recompressRawBitmap(
  * apps that never produced a JPEG in the first place) — leaving text and vector
  * content untouched. Mirrors iLovePDF's approach rather than rasterizing whole pages.
  */
-export async function compressPdf(buffer: ArrayBuffer, level: CompressLevel): Promise<CompressResult> {
+export async function compressPdf(
+  buffer: ArrayBuffer,
+  level: CompressLevel,
+  opts: { signal?: AbortSignal; onProgress?: (done: number, total: number) => void } = {},
+): Promise<CompressResult> {
   const { maxDimension, quality } = COMPRESS_LEVELS[level]
   const originalSize = buffer.byteLength
   const doc = await PDFDocument.load(buffer)
   const context = doc.context
 
   let imagesProcessed = 0
-  for (const [ref, obj] of context.enumerateIndirectObjects()) {
+  const all = context.enumerateIndirectObjects().filter(([, obj]) => classifyImageStream(obj))
+  let seen = 0
+  for (const [ref, obj] of all) {
+    if (opts.signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
+    opts.onProgress?.(seen++, all.length)
+    await new Promise((r) => setTimeout(r))
     const info = classifyImageStream(obj)
     if (!info) continue
     const stream = obj as PDFRawStream

@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 113 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 134 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 113 browser 
 
 ## Tools
 
-113 tools in 8 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+134 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Encoding & Formatting
 
@@ -64,17 +64,48 @@ Offline-first toolbox for developers, students, and office work — 113 browser 
 | Subnet Calculator | IPv4 network, broadcast, netmask, wildcard, and usable host range from CIDR or a netmask |
 | Linux Permissions | Convert chmod octal modes to rwx notation and back, with a checkbox grid |
 
-### Image & Document
+### Image Tools
 
 | Tool | Description |
 | --- | --- |
-| PDF ↔ Images | Convert PDF pages to images or combine images into a PDF |
 | Image Converter | Convert images between PNG, JPG, WebP, and AVIF formats |
 | Image Resize | Resize, crop, and compress images in the browser |
 | SVG Tools | Optimize SVGs and generate favicons from SVG or image |
 | Image → Base64 | Convert images to Base64 data URIs for embedding in CSS or HTML |
 | EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG, PNG, and HEIC/HEVC images before sharing |
-| PDF Tools | Split, merge, rotate, sign, and compress PDF files — fully offline |
+
+### PDF Tools
+
+| Tool | Description |
+| --- | --- |
+| PDF ↔ Images | Convert PDF pages to images or combine images into a PDF |
+| PDF Formatting | Split, merge, and rotate PDF pages — fully offline |
+| PDF Sign | Draw, type, or upload a signature and place it on your PDF — fully offline |
+| PDF Compress | Shrink a PDF by compressing the pictures inside it — fully offline |
+| PDF Redaction & Metadata Sanitizer | Permanently strip PDF metadata and burn opaque redaction boxes, offline. |
+| PDF Fillable Form Builder & Filler | Fill AcroForm fields, add text, checkbox or dropdown fields, and flatten the PDF. |
+| PDF Digital Signature Inspector | Check who signed a PDF and whether it changed after signing. |
+| PDF Compare (Side-by-Side & Word Diff) | Compare two PDF versions: word diff per page with side-by-side page images. |
+| PDF Page Organizer | Reorder, rotate, duplicate or delete PDF pages visually, then save a new PDF. |
+| PDF Watermark, Bates & Page Numbers | Add watermarks, headers, footers, page numbers and Bates stamps with live preview. |
+| PDF N-Up & Booklet Printing | Print 2, 4, 6 or 9 pages per sheet, or build a fold-in-half booklet. |
+
+### Document Tools
+
+| Tool | Description |
+| --- | --- |
+| ATS Resume Builder | Single-column, ATS-safe resume with live preview, ATS check, print and .txt export. |
+| ATS Resume vs Job Description Matcher | Score resume keyword coverage, missing JD skills, section hygiene and measurable results. |
+| Cover Letter Builder & PDF Exporter | Draft cover letters in three tones and layouts with word count; print or save as PDF. |
+| Invoice & Receipt Editor | Itemized invoices and receipts with tax, discount, PAID stamp, A4/Letter print. |
+| CSV Mail Merge Studio | Merge CSV/TSV rows into letters, envelopes or plain text; print or download. |
+| Certificate & Batch Diploma Studio | Design landscape certificates in 3 themes; batch-print from a CSV roster. |
+| Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
+| Email Signature HTML Generator | Build Gmail/Outlook-safe HTML email signatures with 4 layouts and one-click copy. |
+| Markdown, ASCII, HTML & LaTeX Table Studio | Spreadsheet-style table editor that exports Markdown, ASCII box, HTML, LaTeX and CSV. |
+| Markdown Slide Deck Studio | Write slides in Markdown, preview live, present fullscreen, print or export HTML. |
+| Business Card & Badge Sheet | Design front/back cards or badges with a vCard QR and print crop-mark sheets. |
+| ICS Calendar to Printable Planner | Turn .ics files into printable monthly wall calendars and weekly agendas. |
 
 ### Office Productivity
 

@@ -1,13 +1,16 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
-import imageCompression from 'browser-image-compression'
-import { FileUp, Link2, Link, Download, Loader2, Maximize2, Minimize2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Download, Link2, Link2Off, Loader2, Trash2 } from 'lucide-react'
 import type { ToolProps } from '@/types'
-import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
-import { DropHero, StudioWorkspace, PrimaryAction, Btn, Section, Stat, Empty } from '@/components/domain/kit'
+import { Scroll, Column, Section, Seg, Btn, Notice, Field, Switch, Chip, Select } from '@/components/domain'
+import { FilePicker } from '@/components/tools/shared/FilePicker'
+import { baseName, canEncode, canvasToBlob, deltaPct, downloadBlob, formatBytes, loadImage, sleep, tick } from '@/lib/image/util'
+import { fitQuality, targetSize, type ResizeMode } from '@/lib/image/resize'
+import { useImageItems, type ImageItem } from './shared/useImageItems'
+import { ImageRow, type RowStatus } from './shared/ImageRow'
+import { NumberSlider } from './shared/NumberSlider'
 
 const PRESETS: { label: string; w: number; h: number }[] = [
   { label: 'HD (1280×720)', w: 1280, h: 720 },
@@ -18,223 +21,213 @@ const PRESETS: { label: string; w: number; h: number }[] = [
   { label: 'Twitter Post (1200×675)', w: 1200, h: 675 },
 ]
 
-function formatBytes(b: number): string {
-  if (b < 1024) return `${b} B`
-  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`
-  return `${(b / 1048576).toFixed(2)} MB`
+interface Result { blob: Blob; name: string; w: number; h: number; note?: string }
+const clampPx = (n: number) => Math.min(10000, Math.max(1, Math.round(n) || 1))
+
+async function resizeOne(item: ImageItem, t: { w: number; h: number }, limitBytes: number | null): Promise<Result> {
+  const img = await loadImage(item.url)
+  const canvas = document.createElement('canvas')
+  canvas.width = t.w; canvas.height = t.h
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  const src = item.file.type
+  let mime = src === 'image/jpeg' || src === 'image/webp' ? src : 'image/png'
+  let note: string | undefined
+  if (limitBytes && mime === 'image/png') {
+    // PNG is lossless, so quality cannot be lowered: switch to WebP (keeps transparency) or JPEG.
+    mime = (await canEncode('image/webp')) ? 'image/webp' : 'image/jpeg'
+    note = `saved as ${mime === 'image/webp' ? 'WebP' : 'JPEG'} to reach the size limit`
+  }
+  if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, t.w, t.h) }
+  ctx.drawImage(img, 0, 0, t.w, t.h)
+  const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png'
+  let blob: Blob | null
+  if (limitBytes && mime !== 'image/png') {
+    const q = await fitQuality(async (qq) => (await canvasToBlob(canvas, mime, qq))?.size ?? Infinity, limitBytes)
+    blob = await canvasToBlob(canvas, mime, q ?? 0.05)
+    if (q === null) note = 'could not get under the limit even at the lowest quality'
+  } else blob = await canvasToBlob(canvas, mime, 0.92)
+  if (!blob) throw new Error('Resize failed')
+  return { blob, name: `${baseName(item.file.name)}-${t.w}x${t.h}.${ext}`, w: t.w, h: t.h, note }
 }
 
-export default function ImageResize({ onOutput, initialState: _initialState }: ToolProps) {
-  const { t } = useTranslation()
-  const [preview, setPreview] = useState<string | null>(null)
-  const [originalName, setOriginalName] = useState('')
-  const [origW, setOrigW] = useState(0)
-  const [origH, setOrigH] = useState(0)
-  const [origSize, setOrigSize] = useState(0)
-  const [targetW, setTargetW] = useState(800)
-  const [targetH, setTargetH] = useState(600)
-  const [lockAspect, setLockAspect] = useState(true)
-  const [maxSizeMB, setMaxSizeMB] = useState(1)
-  const [resizing, setResizing] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const fileRef = useRef<File | null>(null)
-  const aspectRatioRef = useRef(1)
+export default function ImageResize({ onOutput, initialState }: ToolProps) {
+  const { items, add, remove, clear } = useImageItems()
+  const [mode, setMode] = useState<ResizeMode>(['exact', 'scale', 'fit'].includes(initialState?.mode as string) ? initialState!.mode as ResizeMode : 'fit')
+  const [w, setW] = useState(1280)
+  const [h, setH] = useState(720)
+  const [pct, setPct] = useState(50)
+  const [lock, setLock] = useState(true)
+  const [limitOn, setLimitOn] = useState(false)
+  const [limitVal, setLimitVal] = useState(500)
+  const [limitUnit, setLimitUnit] = useState<'KB' | 'MB'>('KB')
+  const [results, setResults] = useState<Record<number, Result>>({})
+  const [errors, setErrors] = useState<Record<number, string>>({})
+  const [progress, setProgress] = useState<{ n: number; total: number } | null>(null)
+  const [notice, setNotice] = useState('')
+  const cancel = useRef(false)
+  const ratio = useRef(16 / 9)
 
-  const handleFile = useCallback((files: File[]) => {
-    const file = files[0]
-    if (!file) return
-    fileRef.current = file
-    setOriginalName(file.name.replace(/\.[^.]+$/, ''))
-    setOrigSize(file.size)
-    setError(null)
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      setOrigW(img.naturalWidth)
-      setOrigH(img.naturalHeight)
-      setTargetW(img.naturalWidth)
-      setTargetH(img.naturalHeight)
-      aspectRatioRef.current = img.naturalWidth / img.naturalHeight
-      setPreview(url)
+  const reset = () => { setResults({}); setErrors({}) }
+  const first = items.find((i) => i.ok)
+
+  const addFiles = useCallback(async (files: File[]) => {
+    const wasEmpty = items.length === 0
+    const { skipped } = await add(files)
+    setNotice(skipped ? `${skipped} file${skipped > 1 ? 's' : ''} skipped: not an image.` : '')
+    setResults({})
+    if (wasEmpty) {
+      const f = files.find((x) => x.type.startsWith('image/'))
+      if (f) {
+        const u = URL.createObjectURL(f)
+        try { const im = await loadImage(u); setW(im.naturalWidth); setH(im.naturalHeight); ratio.current = im.naturalWidth / im.naturalHeight } catch { /* keep defaults */ }
+        URL.revokeObjectURL(u)
+      }
     }
-    img.src = url
-  }, [])
+  }, [add, items.length])
 
-  const handleWidthChange = (w: number) => {
-    setTargetW(w)
-    if (lockAspect) setTargetH(Math.round(w / aspectRatioRef.current))
-  }
+  const setWidth = (v: number) => { const n = clampPx(v); setW(n); if (lock) setH(clampPx(n / ratio.current)); reset() }
+  const setHeight = (v: number) => { const n = clampPx(v); setH(n); if (lock) setW(clampPx(n * ratio.current)); reset() }
+  const preset = (p: { w: number; h: number }) => { ratio.current = p.w / p.h; setW(p.w); setH(p.h); setMode('exact'); reset() }
 
-  const handleHeightChange = (h: number) => {
-    setTargetH(h)
-    if (lockAspect) setTargetW(Math.round(h * aspectRatioRef.current))
-  }
+  const opts = useMemo(() => ({ w, h, pct }), [w, h, pct])
+  const limitBytes = limitOn ? Math.round(limitVal * (limitUnit === 'MB' ? 1048576 : 1024)) : null
+  const count = items.filter((i) => i.ok).length
 
-  const applyPreset = (w: number, h: number) => {
-    setTargetW(w)
-    setTargetH(h)
-    aspectRatioRef.current = w / h
-  }
-
-  const resize = useCallback(async () => {
-    if (!fileRef.current) return
-    setResizing(true)
-    setError(null)
-    try {
-      const compressed = await imageCompression(fileRef.current, {
-        maxWidthOrHeight: Math.max(targetW, targetH),
-        maxSizeMB,
-        useWebWorker: true,
-      })
-      const url = URL.createObjectURL(compressed)
-      const img = new Image()
-      await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = reject; img.src = url })
-      const canvas = document.createElement('canvas')
-      canvas.width = targetW; canvas.height = targetH
-      canvas.getContext('2d')!.drawImage(img, 0, 0, targetW, targetH)
-      canvas.toBlob((blob) => {
-        if (!blob) { setError(t('image.failed_convert', 'Resize failed')); setResizing(false); return }
-        const outUrl = URL.createObjectURL(blob)
-        const a = document.createElement('a'); a.href = outUrl; a.download = `${originalName}-${targetW}x${targetH}.png`; a.click()
-        URL.revokeObjectURL(outUrl); URL.revokeObjectURL(url)
-        setResizing(false)
-        onOutput({ targetW, targetH, maxSizeMB }, { outputSize: blob.size })
-        analytics.buttonClick('image-resize', 'resize')
-      }, 'image/png')
-    } catch (e) {
-      setError((e as Error).message)
-      setResizing(false)
+  const run = async () => {
+    cancel.current = false
+    setResults({}); setErrors({})
+    const todo = items.filter((i) => i.ok)
+    const out: Record<number, Result> = {}
+    const errs: Record<number, string> = {}
+    for (let n = 0; n < todo.length; n++) {
+      if (cancel.current) break
+      setProgress({ n: n + 1, total: todo.length })
+      await tick()
+      const it = todo[n]
+      try { out[it.id] = await resizeOne(it, targetSize(mode, it.w, it.h, opts), limitBytes) }
+      catch (e) { errs[it.id] = (e as Error).message }
+      setResults({ ...out }); setErrors({ ...errs })
     }
-  }, [targetW, targetH, maxSizeMB, originalName, onOutput])
-
-  if (!preview) {
-    return (
-      <div className="flex h-full flex-col">
-        {error && <div className="p-4 pb-0" role="alert"><Empty title={error} /></div>}
-        <DropHero
-          accept="image/*"
-          onFiles={handleFile}
-          title={t('image.resize', 'Resize Image')}
-          hint="Drop an image here. It stays on your device."
-        />
-      </div>
-    )
+    setProgress(null)
+    if (Object.keys(out).length) {
+      onOutput({ mode, w, h, pct, limitOn }, { resized: Object.keys(out).length })
+      analytics.buttonClick('image-resize', 'resize')
+    }
   }
+
+  const downloadAll = async () => { for (const r of Object.values(results)) { downloadBlob(r.blob, r.name); await sleep(300) } }
+
+  const status = (it: ImageItem): RowStatus => {
+    if (!it.ok) return { kind: 'error', text: 'This browser cannot open this file.' }
+    if (errors[it.id]) return { kind: 'error', text: errors[it.id] }
+    const r = results[it.id]
+    if (r) return { kind: 'done', text: `${it.w}×${it.h} to ${r.w}×${r.h}, ${formatBytes(it.file.size)} to ${formatBytes(r.blob.size)} (${deltaPct(it.file.size, r.blob.size)})${r.note ? `; ${r.note}` : ''}` }
+    if (progress) return { kind: 'busy', text: 'Waiting' }
+    const t = targetSize(mode, it.w, it.h, opts)
+    return { kind: 'idle', text: `Will become ${t.w}×${t.h}` }
+  }
+
+  const doneCount = Object.keys(results).length
+  const busy = !!progress
+  const ft = first ? targetSize(mode, first.w, first.h, opts) : null
 
   return (
-    <StudioWorkspace
-      rail={
-        <div className="flex h-full flex-col gap-5">
-          <Section title={t('common.dimensions', 'Dimensions')}>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-d-muted mb-1 block">{t('image.width', 'Width')} (px)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10000}
-                  value={targetW}
-                  onChange={(e) => handleWidthChange(Math.max(1, Math.min(10000, Number(e.target.value))))}
-                  className="w-full rounded-d border border-d-border bg-d-raised px-3 py-2 text-sm font-mono text-d-ink placeholder:text-d-muted/70 focus-visible:outline-2 focus-visible:outline-d-accent"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-d-muted mb-1 block">{t('image.height', 'Height')} (px)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10000}
-                  value={targetH}
-                  onChange={(e) => handleHeightChange(Math.max(1, Math.min(10000, Number(e.target.value))))}
-                  className="w-full rounded-d border border-d-border bg-d-raised px-3 py-2 text-sm font-mono text-d-ink placeholder:text-d-muted/70 focus-visible:outline-2 focus-visible:outline-d-accent"
-                />
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-sm cursor-pointer mt-3">
-              <input
-                type="checkbox"
-                checked={lockAspect}
-                onChange={(e) => setLockAspect(e.target.checked)}
-                className="rounded border-d-border text-d-accent focus-visible:outline-2 focus-visible:outline-d-accent"
-              />
-              <span className="text-d-ink">{t('image.keep_ratio', 'Lock aspect ratio')}</span>
-            </label>
-            <div className="flex items-center gap-2 mt-3">
-              <Link2 className={cn('h-4 w-4 flex-shrink-0', lockAspect ? 'text-d-accent' : 'text-d-muted')} aria-hidden />
-              <span className="text-xs text-d-muted">{t('image.aspect_ratio', 'Aspect ratio')}: {aspectRatioRef.current.toFixed(2)}:1</span>
-            </div>
+    <Scroll>
+      <Column width="lg">
+        <section className="flex flex-col gap-2">
+          <FilePicker accept="image/*" multiple onFiles={(f) => void addFiles(f)}
+            label={items.length ? 'Add more images' : 'Choose images to resize'}
+            hint="Drop, click, or paste an image. Stays on your device." />
+          <p className="text-sm text-d-muted">Change the pixel size of one or many images. Files keep their format (JPEG, WebP, PNG); other types are saved as PNG.</p>
+        </section>
+
+        <section className="flex flex-col gap-4 rounded-d border border-d-border bg-d-surface p-4">
+          <Section title="Size">
+            <Seg<ResizeMode> label="Resize mode" value={mode} onChange={(v) => { setMode(v); reset() }}
+              options={[{ value: 'fit', label: 'Fit within' }, { value: 'scale', label: 'Scale %' }, { value: 'exact', label: 'Exact size' }]} />
+            {mode === 'scale' ? (
+              <Field id="rs-pct" label="Scale" hint="100% keeps the size, 50% halves width and height.">
+                <NumberSlider label="Scale" value={pct} onChange={(v) => { setPct(v); reset() }} min={1} max={400} unit="%" />
+              </Field>
+            ) : (
+              <>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+                  <Field id="rs-w" label={mode === 'fit' ? 'Max width (px)' : 'Width (px)'}>
+                    <input id="rs-w" type="number" min={1} max={10000} value={w} onChange={(e) => setWidth(Number(e.target.value))}
+                      className="h-11 w-full rounded-d border border-d-border bg-d-raised px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-d-accent" />
+                  </Field>
+                  <button type="button" aria-pressed={lock} aria-label={lock ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} title="Lock aspect ratio"
+                    onClick={() => setLock(!lock)} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-d border border-d-border bg-d-raised focus-visible:outline-2 focus-visible:outline-d-accent">
+                    {lock ? <Link2 className="h-4 w-4 text-d-accent" aria-hidden /> : <Link2Off className="h-4 w-4 text-d-muted" aria-hidden />}
+                  </button>
+                  <Field id="rs-h" label={mode === 'fit' ? 'Max height (px)' : 'Height (px)'}>
+                    <input id="rs-h" type="number" min={1} max={10000} value={h} onChange={(e) => setHeight(Number(e.target.value))}
+                      className="h-11 w-full rounded-d border border-d-border bg-d-raised px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-d-accent" />
+                  </Field>
+                </div>
+                <p className="text-xs text-d-muted">
+                  {lock ? 'Linked: changing one side updates the other. ' : ''}{mode === 'fit'
+                    ? 'Each image is shrunk to fit inside this box and keeps its own shape. Smaller images are not enlarged.'
+                    : 'Every image is stretched to exactly this size. Use Fit within to keep each image\'s own shape.'}
+                </p>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Presets">
+                  {PRESETS.map((p) => <Chip key={p.label} on={w === p.w && h === p.h} onClick={() => preset(p)}>{p.label}</Chip>)}
+                </div>
+              </>
+            )}
           </Section>
-          <Section title={t('image.presets', 'Presets')}>
-            <div className="flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  onClick={() => applyPreset(p.w, p.h)}
-                  className="rounded-d border border-d-border bg-d-raised px-2.5 py-1.5 text-xs text-d-muted hover:border-d-accent hover:text-d-accent transition-colors focus-visible:outline-2 focus-visible:outline-d-accent"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </Section>
-          <Section title={t('common.max_size', 'Max file size')}>
-            <select
-              value={maxSizeMB}
-              onChange={(e) => setMaxSizeMB(Number(e.target.value))}
-              className="w-full rounded-d border border-d-border bg-d-raised px-3 py-2 text-sm text-d-ink focus-visible:outline-2 focus-visible:outline-d-accent"
-            >
-              {[0.25, 0.5, 1, 2, 5, 10].map((v) => <option key={v} value={v}>{v < 1 ? `${v * 1000} KB` : `${v} MB`}</option>)}
-            </select>
-          </Section>
-          <Section title={t('common.sizes', 'Sizes')}>
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-d-muted">{t('common.original', 'Original')}</span>
-                <span className="font-mono tabular-nums">{origW}×{origH} · {formatBytes(origSize)}</span>
+
+          <Section title="File size">
+            <Switch checked={limitOn} onChange={(v) => { setLimitOn(v); reset() }} label="Compress until under" />
+            {limitOn ? (
+              <div className="flex items-center gap-2">
+                <input type="number" min={1} aria-label="Size limit" value={limitVal}
+                  onChange={(e) => { setLimitVal(Math.max(1, Number(e.target.value) || 1)); reset() }}
+                  className="h-11 w-28 rounded-d border border-d-border bg-d-raised px-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-d-accent" />
+                <Select aria-label="Unit" value={limitUnit} onChange={(e) => { setLimitUnit(e.target.value as 'KB' | 'MB'); reset() }} className="h-11 w-24">
+                  <option>KB</option><option>MB</option>
+                </Select>
               </div>
-              <div className="flex justify-between">
-                <span className="text-d-muted">{t('common.target', 'Target')}</span>
-                <span className="font-mono tabular-nums">{targetW}×{targetH}</span>
-              </div>
-            </div>
+            ) : <p className="text-xs text-d-muted">Off: files are saved at high quality. Turn on to lower JPEG/WebP quality until each file is under a limit (PNG files become WebP).</p>}
           </Section>
-          {error && <div role="alert"><Empty title={error} /></div>}
-          <div className="mt-auto flex flex-col gap-2">
-            <PrimaryAction onClick={() => void resize()} disabled={resizing}>
-              {resizing ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-                  <span>{t('image.resizing', 'Resizing…')}</span>
-                </>
-              ) : (
-                <>
-                  <Download className="h-5 w-5" aria-hidden />
-                  <span>{t('image.resize', 'Resize')} & {t('common.download', 'Download')}</span>
-                </>
-              )}
-            </PrimaryAction>
-            <Btn variant="quiet" onClick={() => { setPreview(null); fileRef.current = null }}>
-              {t('common.choose_another', 'Choose another file')}
+
+          {first && ft && (
+            <p className="text-sm" aria-live="polite">
+              {count > 1 ? `${count} images. First: ` : ''}<strong>{first.w}×{first.h}</strong> becomes <strong>{ft.w}×{ft.h}</strong>.
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Btn variant="primary" size="lg" disabled={!count || busy} onClick={() => void run()}>
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
+              {count ? `Resize ${count} image${count > 1 ? 's' : ''}` : 'Resize images'}
             </Btn>
+            {busy && <Btn size="lg" onClick={() => { cancel.current = true }}>Cancel</Btn>}
+            <span className="text-sm text-d-muted" aria-live="polite">{progress ? `Image ${progress.n} of ${progress.total}` : ''}</span>
           </div>
-        </div>
-      }
-    >
-      <div className="flex min-h-0 flex-col">
-        <div className="flex items-center justify-between border-b border-d-border px-2 py-2">
-          <Stat label={t('common.dimensions', 'Dimensions')} value={`${origW}×${origH}`} tone="display" />
-          <Stat label={t('common.target', 'Target')} value={`${targetW}×${targetH}`} tone="display" />
-        </div>
-        <div className="flex-1 overflow-auto flex items-center justify-center p-4">
-          <div className="relative max-w-full max-h-[60vh]">
-            <img
-              src={preview}
-              alt={originalName}
-              className="max-w-full max-h-[60vh] object-contain rounded-d border border-d-border bg-white"
-            />
-          </div>
-        </div>
-      </div>
-    </StudioWorkspace>
+        </section>
+
+        {notice && <Notice tone="info">{notice}</Notice>}
+
+        {items.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-sm font-semibold">{items.length} image{items.length > 1 ? 's' : ''}</h2>
+              <div className="flex gap-2">
+                {doneCount > 1 && <Btn variant="primary" onClick={() => void downloadAll()}><Download className="h-4 w-4" aria-hidden />Download all ({doneCount})</Btn>}
+                <Btn variant="quiet" onClick={() => { clear(); reset() }}><Trash2 className="h-4 w-4" aria-hidden />Start over</Btn>
+              </div>
+            </div>
+            <ul className="flex flex-col gap-2">
+              {items.map((it) => (
+                <ImageRow key={it.id} item={it} status={status(it)}
+                  onDownload={results[it.id] ? () => downloadBlob(results[it.id].blob, results[it.id].name) : undefined}
+                  onRemove={() => remove(it.id)} />
+              ))}
+            </ul>
+          </section>
+        )}
+      </Column>
+    </Scroll>
   )
 }

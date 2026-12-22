@@ -12,12 +12,17 @@ export const DEFAULT_PREFERENCES: Preferences = {
   locale: 'en',
 }
 
+/** Tools that were renamed: saved favorites and recents keep working after a slug change. */
+const RENAMED_TOOLS: Record<string, string> = { 'pdf-tools': 'pdf-formatting' }
+const renamed = (ids: unknown): string[] => (Array.isArray(ids) ? [...new Set(ids.map((id) => RENAMED_TOOLS[id] ?? id))] : [])
+
 export function getPreferences(): Preferences {
   if (typeof window === 'undefined') return DEFAULT_PREFERENCES
   try {
     const raw = localStorage.getItem(PREFS_KEY)
     if (!raw) return DEFAULT_PREFERENCES
-    return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) }
+    const saved = JSON.parse(raw)
+    return { ...DEFAULT_PREFERENCES, ...saved, favorites: renamed(saved.favorites), recentTools: renamed(saved.recentTools) }
   } catch {
     return DEFAULT_PREFERENCES
   }

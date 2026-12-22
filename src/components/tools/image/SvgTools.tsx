@@ -1,238 +1,179 @@
 'use client'
 
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { Download, Loader2, Sparkles, Copy, Upload } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Download, Loader2, Trash2 } from 'lucide-react'
 import type { ToolProps } from '@/types'
-import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
-import {
-  Region, Workbench, Toolbar, StatusBar, Pane, SplitPane, WbButton, CodeArea, Btn, IconBtn,
-  CopyBtn, Section, Notice, DropHero, Scroll, Column,
-} from '@/components/domain'
+import { Scroll, Column, Section, Seg, Btn, IconBtn, Notice, TextArea, CopyBtn, Switch, Field } from '@/components/domain'
+import { FilePicker } from '@/components/tools/shared/FilePicker'
+import { byteLength, minify, roundNumbers, spread, stripComments } from '@/lib/image/svg'
+import { downloadBlob, formatBytes, loadImage } from '@/lib/image/util'
+import { NumberSlider } from './shared/NumberSlider'
+import { useImageItems } from './shared/useImageItems'
 
 type Tab = 'optimize' | 'favicon'
-
 const FAVICON_SIZES = [16, 32, 48, 64, 96, 128, 192, 512]
+const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
-function svgUrl(svg: string) {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-}
+function Optimize({ onOutput, initialState }: ToolProps) {
+  const [input, setInput] = useState('')
+  const [strip, setStrip] = useState(initialState?.strip !== false)
+  const [round, setRound] = useState(initialState?.round !== false)
+  const [decimals, setDecimals] = useState(typeof initialState?.decimals === 'number' ? Math.min(6, Math.max(0, initialState.decimals)) : 3)
+  const [mini, setMini] = useState(initialState?.mini !== false)
+  const [outRaw, setOut] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [errorRaw, setError] = useState('')
 
-export default function SvgTools({ onOutput, initialState }: ToolProps) {
-  const { t } = useTranslation()
-  const [tab, setTab] = useState<Tab>('optimize')
-  const [svgInput, setSvgInput] = useState((initialState?.svgInput as string) ?? '')
-  const [optimized, setOptimized] = useState('')
-  const [svgError, setSvgError] = useState<string | null>(null)
-  const [optimizing, setOptimizing] = useState(false)
-  const [faviconPreviews, setFaviconPreviews] = useState<Array<{ size: number; url: string }>>([])
-  const [faviconError, setFaviconError] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
+  const readFile = useCallback(async (files: File[]) => {
+    try { setInput(await files[0].text()) } catch { setError('Could not read that file.') }
+  }, [])
 
-  const optimizeSvg = useCallback(async () => {
-    const input = svgInput.trim()
-    if (!input) return
-    setOptimizing(true)
-    setSvgError(null)
-    try {
-      const res = await fetch('/api/tools/svgo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ svg: input }),
-      })
-      const json = await res.json() as { data?: string; error?: string }
-      if (!res.ok || json.error) throw new Error(json.error ?? 'Optimization failed')
-      const data = json.data!
-      setOptimized(data)
-      onOutput({ originalSize: input.length }, { optimizedSize: data.length, saved: input.length - data.length })
-      analytics.buttonClick('svg-tools', 'optimize')
-    } catch (e) {
-      setSvgError((e as Error).message)
-    } finally {
-      setOptimizing(false)
-    }
-  }, [svgInput, onOutput])
+  useEffect(() => {
+    const src = input.trim()
+    if (!src) return
+    let live = true
+    const timer = setTimeout(async () => {
+      setBusy(true)
+      try {
+        let pre = src
+        if (strip) pre = stripComments(pre)
+        if (round) pre = roundNumbers(pre, decimals)
+        const res = await fetch('/api/tools/svgo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ svg: pre }) })
+        const json = await res.json() as { data?: string; error?: string }
+        if (!res.ok || json.error) throw new Error(json.error ?? 'Optimization failed')
+        if (!live) return
+        const data = mini ? minify(json.data!) : spread(json.data!)
+        setOut(data); setError('')
+        onOutput({ strip, round, decimals, mini }, { before: byteLength(src), after: byteLength(data) })
+        analytics.buttonClick('svg-tools', 'optimize')
+      } catch (e) {
+        if (live) { setError(`${(e as Error).message}. Check that the text is a complete <svg> element.`); setOut('') }
+      } finally { if (live) setBusy(false) }
+    }, 500)
+    return () => { live = false; clearTimeout(timer) }
+  }, [input, strip, round, decimals, mini, onOutput])
 
-  const handleSvgFile = useCallback((file: File) => {
-    const reader = new FileReader()
-    reader.onload = (e) => { setSvgInput(e.target?.result as string); setOptimized('') }
-    reader.onerror = () => setSvgError(t('image.failed_load', 'Failed to read file'))
-    reader.readAsText(file)
-  }, [t])
-
-  const handleFaviconFiles = useCallback((files: File[]) => {
-    const file = files[0]
-    if (!file) return
-    setFaviconPreviews([])
-    setFaviconError(null)
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      setFaviconPreviews(FAVICON_SIZES.map((size) => {
-        const canvas = document.createElement('canvas')
-        canvas.width = size; canvas.height = size
-        canvas.getContext('2d')!.drawImage(img, 0, 0, size, size)
-        return { size, url: canvas.toDataURL('image/png') }
-      }))
-      URL.revokeObjectURL(url)
-    }
-    img.onerror = () => setFaviconError(t('image.failed_load', 'Failed to load image'))
-    img.src = url
-  }, [t])
-
-  const downloadFavicon = (url: string, size: number) => {
-    const a = document.createElement('a'); a.href = url; a.download = `favicon-${size}x${size}.png`; a.click()
-  }
-
-  const downloadSvg = () => {
-    const blob = new Blob([optimized], { type: 'image/svg+xml' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = 'optimized.svg'; a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  const htmlSnippet = faviconPreviews.length > 0
-    ? `<link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32">\n<link rel="apple-touch-icon" href="/favicon-192x192.png">`
-    : ''
-
-  const savedBytes = svgInput.length - optimized.length
-  const savings = svgInput.length > 0 && optimized.length > 0 ? Math.round((1 - optimized.length / svgInput.length) * 100) : 0
-  const previewSrc = useMemo(() => {
-    const s = (optimized || svgInput).trim()
-    return s.startsWith('<') ? svgUrl(s) : ''
-  }, [optimized, svgInput])
+  const empty = !input.trim()
+  const out = empty ? '' : outRaw
+  const error = empty ? '' : errorRaw
+  const before = byteLength(input)
+  const after = byteLength(out)
+  const saved = before > 0 && out ? Math.round((1 - after / before) * 100) : 0
+  const previewSrc = useMemo(() => { const s = (out || input).trim(); return s.startsWith('<') || s.startsWith('<?xml') ? svgUrl(s) : '' }, [out, input])
 
   return (
-    <Region domain="studio" className="flex h-full min-h-0 flex-col">
-      <Toolbar>
-        <div role="tablist" aria-label="SVG tools" className="flex gap-1 rounded-d border border-d-border p-0.5">
-          {(['optimize', 'favicon'] as Tab[]).map((tabKey) => (
-            <button
-              key={tabKey}
-              role="tab"
-              aria-selected={tab === tabKey}
-              onClick={() => { setTab(tabKey); setSvgError(null); setFaviconError(null) }}
-              className={cn(
-                'cursor-pointer rounded-[calc(var(--d-radius)-2px)] px-3 py-1 text-sm font-medium transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-d-accent',
-                tab === tabKey ? 'bg-d-accent text-d-accent-ink' : 'text-d-muted hover:bg-d-border/40 hover:text-d-ink',
-              )}
-            >
-              {tabKey === 'optimize' ? t('image.optimize', 'Optimize SVG') : t('common.favicon', 'Favicon Generator')}
-            </button>
-          ))}
-        </div>
-        {tab === 'optimize' && (
-          <>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".svg,image/svg+xml"
-              className="sr-only"
-              aria-label={t('image.drop_svg', 'Open SVG file')}
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) handleSvgFile(f); e.target.value = '' }}
-            />
-            <WbButton onClick={() => fileRef.current?.click()}>
-              <Upload className="h-3.5 w-3.5" aria-hidden />
-              {t('common.choose_file', 'Open file')}
-            </WbButton>
-            <WbButton primary onClick={optimizeSvg} disabled={optimizing || !svgInput.trim()}>
-              {optimizing ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
-              {optimizing ? t('image.optimizing', 'Optimizing') : t('image.optimize', 'Optimize SVG')}
-            </WbButton>
-          </>
-        )}
-      </Toolbar>
+    <>
+      <section className="flex flex-col gap-2">
+        <FilePicker accept=".svg,image/svg+xml" onFiles={(f) => void readFile(f)} label="Choose an SVG file" hint="Drop or click, or paste SVG code below. Code is optimized on this site's server and not stored." />
+        <p className="text-sm text-d-muted">Shrinks SVG code by removing waste. The picture itself should look the same.</p>
+      </section>
+      <section className="flex flex-col gap-3 rounded-d border border-d-border bg-d-surface p-4">
+        <Section title="Options">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-1"><Switch checked={strip} onChange={setStrip} label="Remove comments and editor data" /><p className="text-xs text-d-muted">Drops comments, metadata and Inkscape extras.</p></div>
+            <div className="flex flex-col gap-1"><Switch checked={round} onChange={setRound} label="Round numbers" /><p className="text-xs text-d-muted">Fewer decimals, smaller file, tiny shape change.</p></div>
+            <div className="flex flex-col gap-1"><Switch checked={mini} onChange={setMini} label="Minify" /><p className="text-xs text-d-muted">Off gives one tag per line, easier to read.</p></div>
+          </div>
+          {round && <Field id="svg-dec" label="Decimal places"><NumberSlider label="Decimal places" value={decimals} onChange={setDecimals} min={0} max={6} /></Field>}
+        </Section>
+      </section>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center justify-between"><h2 className="font-display text-sm font-semibold">SVG code</h2>
+            {input && <Btn size="sm" variant="quiet" onClick={() => { setInput(''); setOut('') }}><Trash2 className="h-3.5 w-3.5" aria-hidden />Clear</Btn>}</div>
+          <TextArea mono rows={12} aria-label="SVG source" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste SVG code here" spellCheck={false} />
+        </section>
+        <section className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center justify-between gap-2"><h2 className="font-display text-sm font-semibold">Result</h2>
+            <span className="flex items-center gap-2 text-xs text-d-muted" aria-live="polite">{busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {out ? `${formatBytes(before)} to ${formatBytes(after)} (${saved >= 0 ? '-' : '+'}${Math.abs(saved)}%)` : ''}</span></div>
+          <div className="flex h-40 items-center justify-center overflow-hidden rounded-d border border-d-border bg-white p-2">
+            {previewSrc
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={previewSrc} alt="SVG preview" className="max-h-full max-w-full object-contain" />
+              : <p className="text-sm text-d-muted">The picture shows here.</p>}
+          </div>
+          <TextArea mono rows={6} readOnly aria-label="Optimized SVG" value={out} placeholder="Optimized code shows here, a moment after you stop typing." />
+          <div className="flex flex-wrap gap-2">
+            <CopyBtn value={out} size="md" label="Copy" className="min-h-11 sm:min-h-9" />
+            <Btn className="min-h-11 sm:min-h-9" disabled={!out} onClick={() => downloadBlob(new Blob([out], { type: 'image/svg+xml' }), 'optimized.svg')}><Download className="h-4 w-4" aria-hidden />Download SVG</Btn>
+          </div>
+        </section>
+      </div>
+      {error && <Notice tone="error">{error}</Notice>}
+    </>
+  )
+}
 
-      {tab === 'optimize' ? (
-        <Workbench
-          status={
-            <StatusBar>
-              <span>{t('common.original_size', 'Before')}: {svgInput.length} B</span>
-              <span>{t('common.output_size', 'After')}: {optimized ? `${optimized.length} B` : '-'}</span>
-              <span aria-live="polite">{optimized ? `${t('image.saved', 'Saved')}: ${savings}% (${savedBytes} B)` : ''}</span>
-            </StatusBar>
-          }
-        >
-          <SplitPane
-            left={
-              <Pane label={t('common.input', 'SVG source')}>
-                <CodeArea
-                  value={svgInput}
-                  onChange={(v) => { setSvgInput(v); setOptimized('') }}
-                  placeholder={t('image.svg_placeholder', 'Paste SVG code or open a file')}
-                  label={t('common.input', 'SVG source')}
-                />
-                {svgError && <div className="p-3"><Notice tone="error">{svgError}</Notice></div>}
-              </Pane>
-            }
-            right={
-              <div className="flex min-h-0 flex-1 flex-col">
-                <Pane label={optimized ? t('common.optimized', 'Preview (optimized)') : 'Preview'} className="flex-[3]">
-                  <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-d-surface p-4">
-                    {previewSrc
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={previewSrc} alt="SVG preview" className="max-h-full max-w-full rounded-sm bg-white object-contain p-2" />
-                      : <p className="text-sm text-d-muted">Paste SVG code and it draws here.</p>}
-                  </div>
-                </Pane>
-                <Pane
-                  label={t('common.output', 'Optimized SVG')}
-                  className="flex-[2] border-t border-d-border"
-                  actions={optimized ? (
-                    <>
-                      <CopyBtn value={optimized} label={t('common.copy', 'Copy')} />
-                      <Btn size="sm" onClick={downloadSvg}><Download className="h-3.5 w-3.5" aria-hidden />SVG</Btn>
-                    </>
-                  ) : undefined}
-                >
-                  <CodeArea value={optimized} readOnly label={t('common.optimized', 'Optimized SVG')} placeholder={t('common.no_output', 'Press Optimize SVG to see the result.')} />
-                </Pane>
-              </div>
-            }
-          />
-        </Workbench>
-      ) : faviconPreviews.length === 0 ? (
-        <div className="flex min-h-0 flex-1 flex-col">
-          {faviconError && <div className="p-4 pb-0"><Notice tone="error">{faviconError}</Notice></div>}
-          <DropHero
-            accept="image/*"
-            onFiles={handleFaviconFiles}
-            title={t('image.drop_image_for_favicon', 'Favicon generator')}
-            hint="Drop a PNG, SVG, JPG or WebP. It stays on your device."
-          />
-        </div>
-      ) : (
-        <Scroll>
-          <Column width="lg">
-            <Section title={t('image.generated_favicons', 'Generated favicons')} actions={
-              <label className="inline-flex h-8 cursor-pointer items-center rounded-d border border-d-border bg-d-raised px-3 text-xs font-medium hover:bg-d-border/40 focus-within:outline-2 focus-within:outline-d-accent">
-                {t('common.choose_another', 'Choose another file')}
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => { handleFaviconFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />
-              </label>
-            }>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {faviconPreviews.map(({ size, url }) => (
-                  <li key={size} className="flex flex-col items-center gap-2 rounded-d border border-d-border bg-d-raised p-3">
-                    <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-sm border border-d-border bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={url} width={Math.min(size, 64)} height={Math.min(size, 64)} alt={`${size}px favicon`} />
-                    </div>
-                    <span className="font-mono text-xs tabular-nums text-d-muted">{size}×{size}</span>
-                    <IconBtn label={`${t('common.download', 'Download')} ${size}×${size}`} onClick={() => downloadFavicon(url, size)}>
-                      <Download className="h-4 w-4" aria-hidden />
-                    </IconBtn>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title={t('common.html_snippet', 'HTML snippet')} actions={<CopyBtn value={htmlSnippet} label={t('common.copy', 'Copy')} />}>
-              <pre className="overflow-auto rounded-d border border-d-border bg-d-raised p-3 font-mono text-xs text-d-muted">{htmlSnippet}</pre>
-            </Section>
-          </Column>
-        </Scroll>
-      )}
-    </Region>
+function Favicons() {
+  const { items, add, clear } = useImageItems({ max: 1 })
+  const [gen, setGen] = useState<{ id: number; tiles: { size: number; url: string }[]; error: string }>({ id: 0, tiles: [], error: '' })
+  const file = items[0]
+  const tiles = file && gen.id === file.id ? gen.tiles : []
+  const error = file && gen.id === file.id ? gen.error : ''
+
+  useEffect(() => {
+    if (!file) return
+    let live = true
+    loadImage(file.url).then((img) => {
+      if (!live) return
+      const sw = img.naturalWidth || 512, sh = img.naturalHeight || 512
+      const tl = (FAVICON_SIZES.map((size) => {
+        const c = document.createElement('canvas')
+        c.width = c.height = size
+        const k = Math.min(size / sw, size / sh)
+        c.getContext('2d')!.drawImage(img, (size - sw * k) / 2, (size - sh * k) / 2, sw * k, sh * k)
+        return { size, url: c.toDataURL('image/png') }
+      }))
+      setGen({ id: file.id, tiles: tl, error: '' })
+      onDone()
+    }).catch(() => { if (live) setGen({ id: file.id, tiles: [], error: 'Could not open that image. Try a PNG, SVG, JPG or WebP.' }) })
+    function onDone() { analytics.buttonClick('svg-tools', 'favicon') }
+    return () => { live = false }
+  }, [file])
+
+  const dl = (url: string, size: number) => { const a = document.createElement('a'); a.href = url; a.download = `favicon-${size}x${size}.png`; a.click() }
+  const snippet = `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">\n<link rel="apple-touch-icon" href="/favicon-192x192.png">`
+
+  return (
+    <>
+      <section className="flex flex-col gap-2">
+        <FilePicker accept="image/*" onFiles={(f) => { clear(); void add(f) }} label={file ? 'Change image' : 'Choose a logo or icon'} hint="Drop, click, or paste an image. Stays on your device." />
+        <p className="text-sm text-d-muted">Makes square PNG icons from 16 to 512 px. Non-square images are centred, not stretched. No .ico file is created.</p>
+      </section>
+      {error && <Notice tone="error">{error}</Notice>}
+      {tiles.length > 0 ? (
+        <>
+          <ul className="flex flex-wrap items-end gap-3" aria-label="Generated icons">
+            {tiles.map(({ size, url }) => (
+              <li key={size} className="flex flex-col items-center gap-1.5 rounded-d border border-d-border bg-d-raised p-2">
+                <div className="flex h-16 w-16 items-center justify-center rounded-sm bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} width={Math.min(size, 64)} height={Math.min(size, 64)} alt={`${size}px icon`} />
+                </div>
+                <span className="font-mono text-xs tabular-nums text-d-muted">{size}×{size}</span>
+                <IconBtn label={`Download ${size}×${size}`} className="h-11 w-11" onClick={() => dl(url, size)}><Download className="h-4 w-4" aria-hidden /></IconBtn>
+              </li>
+            ))}
+          </ul>
+          <Section title="HTML for your page" actions={<CopyBtn value={snippet} label="Copy" />}>
+            <pre className="overflow-auto rounded-d border border-d-border bg-d-raised p-3 font-mono text-xs text-d-muted">{snippet}</pre>
+          </Section>
+        </>
+      ) : !error && <p className="text-sm text-d-muted">Eight icon sizes will appear here once you choose an image.</p>}
+    </>
+  )
+}
+
+export default function SvgTools(props: ToolProps) {
+  const [tab, setTab] = useState<Tab>('optimize')
+  return (
+    <Scroll>
+      <Column width="xl">
+        <Seg<Tab> label="SVG tool" value={tab} onChange={setTab} options={[{ value: 'optimize', label: 'Optimize SVG' }, { value: 'favicon', label: 'Favicons' }]} />
+        {tab === 'optimize' ? <Optimize {...props} /> : <Favicons />}
+      </Column>
+    </Scroll>
   )
 }
