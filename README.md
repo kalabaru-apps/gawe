@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 134 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 175 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 134 browser 
 
 ## Tools
 
-134 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+175 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Encoding & Formatting
 
@@ -73,6 +73,24 @@ Offline-first toolbox for developers, students, and office work — 134 browser 
 | SVG Tools | Optimize SVGs and generate favicons from SVG or image |
 | Image → Base64 | Convert images to Base64 data URIs for embedding in CSS or HTML |
 | EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG, PNG, and HEIC/HEVC images before sharing |
+| Photo Editor | Crop, rotate, straighten and tune colours of a photo, then export. |
+| Background Remover | Remove plain backgrounds by colour, then fix edges with a brush. Not AI. |
+| Collage & Before/After Maker | Arrange 1-9 photos in a grid or before/after split and export one image. |
+| Grid Splitter & Carousel Slicer | Slice an image into grid tiles or carousel slides, numbered for posting, as ZIP. |
+| Passport & ID Photo Maker | Crop to passport/ID size at exact pixels, with print sheets for 4x6, A4 and 10x15. |
+| Compress to Exact File Size | Compress images to under a target size (KB/MB) with the least quality loss. |
+| Favicon & App Icon Pack | Make favicon.ico, PNGs, manifest and HTML tags from one image, as a ZIP. |
+| Image Upscaler & Sharpener | Enlarge 2-4x with Lanczos resampling and sharpening. Not AI: it cannot invent detail. |
+| Document Scanner | Straighten a photographed page or whiteboard by its four corners, then clean it up. |
+| Color Grader & LUT Export | Grade a photo with sliders and looks, and export the look as a .cube LUT. |
+| Image Annotator | Annotate and mark up screenshots and images |
+| Watermark Studio | Stamp tiled or corner text watermarks on photos, locally |
+| Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
+| Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
+| Visual Image Diff | Compare two images pixel by pixel, highlight changes, and report difference metrics |
+| RGB Histogram | Show the red, green, blue, and brightness distribution of an image to spot clipping and exposure issues |
+| Dither Lab | Dither photos into a few gray steps with Floyd–Steinberg, Bayer, or threshold |
+| Batch File & EXIF Renamer | Rename many files with rules and EXIF tokens, download as a ZIP with a map |
 
 ### PDF Tools
 
@@ -139,18 +157,41 @@ Offline-first toolbox for developers, students, and office work — 134 browser 
 | CSS Generators | Generate CSS box-shadow and gradient values with live preview |
 | Whiteboard | Freeform drawing and diagramming canvas |
 | Mermaid Diagrams | Render Mermaid flowcharts and diagrams from text |
-| Image Annotator | Annotate and mark up screenshots and images |
 | Color Palette | Color wheel, palette generator, and harmony explorer |
 | Screenshot Frame & Mockup | Pad a screenshot with a gradient background, rounded corners, and shadow, then export PNG |
-| Watermark Studio | Stamp tiled or corner text watermarks on photos, locally |
-| Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
-| Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
-| Visual Image Diff | Compare two images pixel by pixel, highlight changes, and report difference metrics |
-| RGB Histogram | Show the red, green, blue, and brightness distribution of an image to spot clipping and exposure issues |
-| Dither Lab | Dither photos into a few gray steps with Floyd–Steinberg, Bayer, or threshold |
 | OG Card & Banner Generator | Compose social share cards with 6 templates, light or dark theme, a custom logo, and PNG or SVG export |
 | Monogram Logo Maker | Create a letter monogram badge in a circle, square, rounded, or hexagon shape and export SVG |
 | Color Ramp & Design Tokens | Generate a 50–900 shade scale from one color and export CSS variables, Tailwind v4 theme, or DTCG JSON |
+| CSS Grid & Flexbox Builder | Build grid and flexbox layouts visually, then copy clean CSS and HTML. |
+| Keyframe Animation & Easing Studio | Timeline keyframes, draggable easing curve, live preview, copyable @keyframes CSS. |
+| Mesh Gradient Studio | Drag colour points to make mesh gradients. Copy CSS, download SVG or PNG. |
+| Colorblind & Contrast Auditor | WCAG contrast matrix and colour-blindness simulation for palettes and images. |
+| Type Scale & Font Pairing Lab | Modular type scale and system-font pairings, exported as CSS, Tailwind v4 or JSON. |
+| Spirograph & Guilloche Studio | Layered spirograph, guilloche and seamless-tile curves with animated drawing; SVG/PNG |
+| Voronoi & Delaunay Studio | Drag points, exact Voronoi cells, Delaunay, Lloyd relaxation, stained glass; SVG/PNG |
+| L-System Botanical & Plotter Studio | Grow plants and fractals from rewrite rules; SVG layers per depth for pen plotters |
+| Symmetry Mandala & Kaleidoscope Painter | Paint with N-fold mirrored strokes, neon glow and rainbow; vector SVG/PNG export |
+| Lottie Player & Palette Tinter | Play Lottie JSON, recolour fills and strokes, export JSON, PNG frame or PNG ZIP. |
+| GLSL Fragment Shader Studio | Write Shadertoy-style fragment shaders with sliders, presets and PNG snapshot. |
+| Raster-to-SVG Vector Tracer | Trace logos and flat art into layered, colour-separated SVG paths. |
+| Font Inspector & Subsetter | Preview, inspect and subset TTF/OTF/WOFF fonts, with @font-face CSS output |
+| Aspect, DPI & Pixel Calculator | Aspect ratios, print pixel sizes, effective DPI, screen PPI and @2x/@3x sizes |
+| Lo-Fi Wireframe Builder | Stack page blocks into a grayscale sketch; export SVG, PNG or HTML skeleton |
+| ASCII Tree, Flow & Sequence | Turn outlines, step chains and chat logs into text diagrams |
+| Flow Field Studio | Seeded curl-noise ribbon posters you can bend by dragging; export PNG or SVG. |
+| String Art Weaver | Turn a photo or template into a nail-and-thread plan with a pin list. |
+| Ebru Marbling Studio | Drop ink, rake it with a comb or swirl it; export PNG or SVG. |
+| Flipbook GIF Animator | Draw frame by frame with onion skin; export GIF, spritesheet or ZIP. |
+| SVG Studio | Inspect, recolor, edit and export one SVG as SVG, PNG or multi-size ICO |
+| Bezier & Clip-Path Studio | Draw SVG paths, shape CSS clip-paths, tune cubic-bezier easing and linear() |
+| SVG Waves, Peaks & Blobs | Seeded wave dividers, peak/zigzag/step edges and organic blobs as SVG, PNG or CSS |
+| SVG Icon Pack Bundler | Clean many SVGs and export React, Vue, sprite and SVG files as one ZIP |
+| CMYK Soft-Proof & Ink Coverage | Preview CMYK separations, print dullness and over-limit ink on any image |
+| Print Bleed & Press Sheet Builder | Add bleed, crop marks and colour bars to artwork and export a true-size PDF |
+| Styled QR Art Designer | Restyle QR codes with shapes, gradients and a centre badge, export SVG or PNG |
+| Flowchart & Diagrammer | Drag shapes, connect with elbow or straight arrows, auto-layout, export SVG/PNG/JSON. |
+| Floor Plan & Room Planner | Draw walls to scale, add doors, windows, furniture, read room areas in m2 or ft2. |
+| Isometric & Perspective Sketch | Shaded isometric boxes, axis-snapped pen, one- and two-point perspective guides. |
 
 ### Education & Study
 

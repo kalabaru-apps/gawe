@@ -46,7 +46,7 @@ export function FilePicker({ accept, multiple, onFiles, label, hint, className, 
         <Upload className="h-5 w-5 shrink-0 text-d-muted" aria-hidden />
         <span className="min-w-0">
           <span className="block text-sm font-semibold">{label}</span>
-          <span className="block text-xs text-d-muted">{hint ?? 'Drop here or click to choose. Stays on your device.'}</span>
+          <span className="block text-xs text-d-muted">{hint ?? 'Drop, click, or paste (Ctrl+V). Stays on your device.'}</span>
         </span>
       </div>
       <input

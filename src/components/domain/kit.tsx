@@ -231,7 +231,7 @@ export function Chip({ on, onClick, children, title }: { on: boolean; onClick: (
       aria-pressed={on}
       title={title}
       onClick={onClick}
-      className={cn('h-7 cursor-pointer rounded-d border px-2.5 font-mono text-xs transition-colors', focus, on ? 'border-d-accent bg-d-accent text-d-accent-ink' : 'border-d-border text-d-muted hover:bg-d-border/40')}
+      className={cn('h-10 cursor-pointer sm:h-7 rounded-d border px-2.5 font-mono text-xs transition-colors', focus, on ? 'border-d-accent bg-d-accent text-d-accent-ink' : 'border-d-border text-d-muted hover:bg-d-border/40')}
     >
       {children}
     </button>

@@ -6,10 +6,12 @@ import type { ToolProps } from '@/types'
 import { analytics } from '@/lib/analytics'
 import { Scroll, Column, Section, Seg, Btn, Notice, Field } from '@/components/domain'
 import { FilePicker } from '@/components/tools/shared/FilePicker'
-import { baseName, canEncode, canvasToBlob, deltaPct, downloadBlob, formatBytes, loadImage, sleep, tick } from '@/lib/image/util'
+import { baseName, canEncode, canvasToBlob, deltaPct, downloadBlob, formatBytes, loadImage, tick } from '@/lib/image/util'
+import { zipBlobs } from '@/lib/zip'
 import { useImageItems, type ImageItem } from './shared/useImageItems'
 import { ImageRow, type RowStatus } from './shared/ImageRow'
 import { NumberSlider } from './shared/NumberSlider'
+import { CompareSlider } from './shared/CompareSlider'
 
 type Format = 'image/webp' | 'image/jpeg' | 'image/png' | 'image/avif'
 const FORMATS: { value: Format; label: string; ext: string }[] = [
@@ -43,7 +45,7 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
   const [support, setSupport] = useState<Partial<Record<Format, boolean>>>({})
   const [results, setResults] = useState<Record<number, Result>>({})
   const [errors, setErrors] = useState<Record<number, string>>({})
-  const [estimate, setEstimate] = useState<{ size: number; id: number } | null>(null)
+  const [estimate, setEstimate] = useState<{ size: number; id: number; url: string } | null>(null)
   const [progress, setProgress] = useState<{ n: number; total: number } | null>(null)
   const [notice, setNotice] = useState('')
   const cancel = useRef(false)
@@ -56,6 +58,7 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
     return () => { live = false }
   }, [])
 
+  useEffect(() => () => { if (estimate?.url) URL.revokeObjectURL(estimate.url) }, [estimate])
   const reset = () => { setResults({}); setErrors({}); setEstimate(null) }
   const first = items.find((i) => i.ok)
 
@@ -64,7 +67,7 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
     if (!first || support[format] === false) return
     let live = true
     const timer = setTimeout(async () => {
-      try { const b = await convertOne(first, format, quality, bg); if (live) setEstimate({ size: b.size, id: first.id }) }
+      try { const b = await convertOne(first, format, quality, bg); if (live) setEstimate({ size: b.size, id: first.id, url: URL.createObjectURL(b) }) }
       catch { if (live) setEstimate(null) }
     }, 300)
     return () => { live = false; clearTimeout(timer) }
@@ -102,9 +105,7 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
     }
   }
 
-  const downloadAll = async () => {
-    for (const r of Object.values(results)) { downloadBlob(r.blob, r.name); await sleep(300) }
-  }
+  const downloadAll = async () => { downloadBlob(await zipBlobs(Object.values(results)), 'gawe-images.zip') }
 
   const status = (it: ImageItem): RowStatus => {
     if (!it.ok) return { kind: 'error', text: 'This browser cannot open this file.' }
@@ -151,6 +152,9 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
           {first && estimate && estimate.id === first.id && (
             <p className="text-sm" aria-live="polite">First image: <strong>{formatBytes(first.file.size)}</strong> to about <strong>{formatBytes(estimate.size)}</strong> ({deltaPct(first.file.size, estimate.size)}).</p>
           )}
+          {first && estimate && estimate.id === first.id && format !== 'image/png' && (
+            <CompareSlider before={first.url} after={estimate.url} beforeLabel="Original" afterLabel={fmt.label} className="max-h-80" />
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <Btn variant="primary" size="lg" disabled={!count || busy || support[format] === false} onClick={() => void run()}>
               {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
@@ -168,7 +172,7 @@ export default function ImageConverter({ onOutput, initialState }: ToolProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm font-semibold">{items.length} image{items.length > 1 ? 's' : ''}</h2>
               <div className="flex gap-2">
-                {doneCount > 1 && <Btn variant="primary" onClick={() => void downloadAll()}><Download className="h-4 w-4" aria-hidden />Download all ({doneCount})</Btn>}
+                {doneCount > 1 && <Btn variant="primary" onClick={() => void downloadAll()}><Download className="h-4 w-4" aria-hidden />Download ZIP ({doneCount})</Btn>}
                 <Btn variant="quiet" onClick={() => { clear(); reset() }}><Trash2 className="h-4 w-4" aria-hidden />Start over</Btn>
               </div>
             </div>

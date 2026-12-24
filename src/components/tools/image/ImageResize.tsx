@@ -6,7 +6,8 @@ import type { ToolProps } from '@/types'
 import { analytics } from '@/lib/analytics'
 import { Scroll, Column, Section, Seg, Btn, Notice, Field, Switch, Chip, Select } from '@/components/domain'
 import { FilePicker } from '@/components/tools/shared/FilePicker'
-import { baseName, canEncode, canvasToBlob, deltaPct, downloadBlob, formatBytes, loadImage, sleep, tick } from '@/lib/image/util'
+import { baseName, canEncode, canvasToBlob, deltaPct, downloadBlob, formatBytes, loadImage, tick } from '@/lib/image/util'
+import { zipBlobs } from '@/lib/zip'
 import { fitQuality, targetSize, type ResizeMode } from '@/lib/image/resize'
 import { useImageItems, type ImageItem } from './shared/useImageItems'
 import { ImageRow, type RowStatus } from './shared/ImageRow'
@@ -116,7 +117,7 @@ export default function ImageResize({ onOutput, initialState }: ToolProps) {
     }
   }
 
-  const downloadAll = async () => { for (const r of Object.values(results)) { downloadBlob(r.blob, r.name); await sleep(300) } }
+  const downloadAll = async () => { downloadBlob(await zipBlobs(Object.values(results)), 'gawe-images.zip') }
 
   const status = (it: ImageItem): RowStatus => {
     if (!it.ok) return { kind: 'error', text: 'This browser cannot open this file.' }
@@ -214,7 +215,7 @@ export default function ImageResize({ onOutput, initialState }: ToolProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-sm font-semibold">{items.length} image{items.length > 1 ? 's' : ''}</h2>
               <div className="flex gap-2">
-                {doneCount > 1 && <Btn variant="primary" onClick={() => void downloadAll()}><Download className="h-4 w-4" aria-hidden />Download all ({doneCount})</Btn>}
+                {doneCount > 1 && <Btn variant="primary" onClick={() => void downloadAll()}><Download className="h-4 w-4" aria-hidden />Download ZIP ({doneCount})</Btn>}
                 <Btn variant="quiet" onClick={() => { clear(); reset() }}><Trash2 className="h-4 w-4" aria-hidden />Start over</Btn>
               </div>
             </div>

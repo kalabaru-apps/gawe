@@ -1,7 +1,9 @@
 'use client'
 
 /** Slider and number box editing one value. */
-export function NumberSlider({ label, value, onChange, min, max, step = 1, unit }: {
+export function NumberSlider({ label, value, onChange, min, max, step = 1, unit, showLabel }: {
+  /** show the label as visible text (use when not wrapped in a Field) */
+  showLabel?: boolean
   label: string
   value: number
   onChange: (v: number) => void
@@ -11,7 +13,7 @@ export function NumberSlider({ label, value, onChange, min, max, step = 1, unit 
   unit?: string
 }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, Number.isFinite(v) ? v : min))
-  return (
+  const row = (
     <div className="flex items-center gap-3">
       <input type="range" min={min} max={max} step={step} value={value} aria-label={label}
         onChange={(e) => onChange(Number(e.target.value))} className="h-11 min-w-0 flex-1 accent-d-accent touch-pan-y" />
@@ -23,4 +25,5 @@ export function NumberSlider({ label, value, onChange, min, max, step = 1, unit 
       </div>
     </div>
   )
+  return showLabel ? <div className="flex flex-col"><span className="text-sm font-medium">{label}</span>{row}</div> : row
 }

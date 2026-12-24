@@ -1,18 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Download, Loader2, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Download, ImageDown, Loader2, Trash2 } from 'lucide-react'
 import type { ToolProps } from '@/types'
 import { analytics } from '@/lib/analytics'
-import { Scroll, Column, Section, Seg, Btn, IconBtn, Notice, TextArea, CopyBtn, Switch, Field } from '@/components/domain'
+import { Scroll, Column, Section, Btn, Notice, TextArea, CopyBtn, Switch, Field } from '@/components/domain'
 import { FilePicker } from '@/components/tools/shared/FilePicker'
 import { byteLength, minify, roundNumbers, spread, stripComments } from '@/lib/image/svg'
-import { downloadBlob, formatBytes, loadImage } from '@/lib/image/util'
+import { canvasToBlob, downloadBlob, formatBytes, loadImage } from '@/lib/image/util'
 import { NumberSlider } from './shared/NumberSlider'
-import { useImageItems } from './shared/useImageItems'
 
-type Tab = 'optimize' | 'favicon'
-const FAVICON_SIZES = [16, 32, 48, 64, 96, 128, 192, 512]
 const svgUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 function Optimize({ onOutput, initialState }: ToolProps) {
@@ -24,6 +21,7 @@ function Optimize({ onOutput, initialState }: ToolProps) {
   const [outRaw, setOut] = useState('')
   const [busy, setBusy] = useState(false)
   const [errorRaw, setError] = useState('')
+  const [pngScale, setPngScale] = useState(2)
 
   const readFile = useCallback(async (files: File[]) => {
     try { setInput(await files[0].text()) } catch { setError('Could not read that file.') }
@@ -54,19 +52,30 @@ function Optimize({ onOutput, initialState }: ToolProps) {
     return () => { live = false; clearTimeout(timer) }
   }, [input, strip, round, decimals, mini, onOutput])
 
+  const savePng = async () => {
+    try {
+      const img = await loadImage(svgUrl((out || input).trim()))
+      const w = (img.naturalWidth || 300) * pngScale, h = (img.naturalHeight || 150) * pngScale
+      if (w * h > 64e6) { setError('That PNG would be too large. Pick a smaller scale.'); return }
+      const c = document.createElement('canvas'); c.width = w; c.height = h
+      c.getContext('2d')!.drawImage(img, 0, 0, w, h)
+      const blob = await canvasToBlob(c, 'image/png')
+      if (blob) downloadBlob(blob, `image-${pngScale}x.png`)
+    } catch { setError('Could not draw this SVG. It needs width/height or a viewBox.') }
+  }
   const empty = !input.trim()
   const out = empty ? '' : outRaw
   const error = empty ? '' : errorRaw
   const before = byteLength(input)
   const after = byteLength(out)
   const saved = before > 0 && out ? Math.round((1 - after / before) * 100) : 0
-  const previewSrc = useMemo(() => { const s = (out || input).trim(); return s.startsWith('<') || s.startsWith('<?xml') ? svgUrl(s) : '' }, [out, input])
+  const previewSrc = (() => { const s = (out || input).trim(); return s.startsWith('<') || s.startsWith('<?xml') ? svgUrl(s) : '' })()
 
   return (
     <>
       <section className="flex flex-col gap-2">
         <FilePicker accept=".svg,image/svg+xml" onFiles={(f) => void readFile(f)} label="Choose an SVG file" hint="Drop or click, or paste SVG code below. Code is optimized on this site's server and not stored." />
-        <p className="text-sm text-d-muted">Shrinks SVG code by removing waste. The picture itself should look the same.</p>
+        <p className="text-sm text-d-muted">Shrinks SVG code by removing waste, and saves it as a PNG at 1×, 2× or 4×. The picture itself should look the same. For favicons and app icons use Favicon Pack.</p>
       </section>
       <section className="flex flex-col gap-3 rounded-d border border-d-border bg-d-surface p-4">
         <Section title="Options">
@@ -98,6 +107,8 @@ function Optimize({ onOutput, initialState }: ToolProps) {
           <div className="flex flex-wrap gap-2">
             <CopyBtn value={out} size="md" label="Copy" className="min-h-11 sm:min-h-9" />
             <Btn className="min-h-11 sm:min-h-9" disabled={!out} onClick={() => downloadBlob(new Blob([out], { type: 'image/svg+xml' }), 'optimized.svg')}><Download className="h-4 w-4" aria-hidden />Download SVG</Btn>
+            <Btn className="min-h-11 sm:min-h-9" disabled={!previewSrc} onClick={() => void savePng()}><ImageDown className="h-4 w-4" aria-hidden />PNG</Btn>
+            <select aria-label="PNG scale" value={pngScale} onChange={(e) => setPngScale(Number(e.target.value))} className="min-h-11 rounded-d border border-d-border bg-d-raised px-2 text-sm sm:min-h-9"><option value={1}>1×</option><option value={2}>2×</option><option value={4}>4×</option></select>
           </div>
         </section>
       </div>
@@ -106,74 +117,10 @@ function Optimize({ onOutput, initialState }: ToolProps) {
   )
 }
 
-function Favicons() {
-  const { items, add, clear } = useImageItems({ max: 1 })
-  const [gen, setGen] = useState<{ id: number; tiles: { size: number; url: string }[]; error: string }>({ id: 0, tiles: [], error: '' })
-  const file = items[0]
-  const tiles = file && gen.id === file.id ? gen.tiles : []
-  const error = file && gen.id === file.id ? gen.error : ''
-
-  useEffect(() => {
-    if (!file) return
-    let live = true
-    loadImage(file.url).then((img) => {
-      if (!live) return
-      const sw = img.naturalWidth || 512, sh = img.naturalHeight || 512
-      const tl = (FAVICON_SIZES.map((size) => {
-        const c = document.createElement('canvas')
-        c.width = c.height = size
-        const k = Math.min(size / sw, size / sh)
-        c.getContext('2d')!.drawImage(img, (size - sw * k) / 2, (size - sh * k) / 2, sw * k, sh * k)
-        return { size, url: c.toDataURL('image/png') }
-      }))
-      setGen({ id: file.id, tiles: tl, error: '' })
-      onDone()
-    }).catch(() => { if (live) setGen({ id: file.id, tiles: [], error: 'Could not open that image. Try a PNG, SVG, JPG or WebP.' }) })
-    function onDone() { analytics.buttonClick('svg-tools', 'favicon') }
-    return () => { live = false }
-  }, [file])
-
-  const dl = (url: string, size: number) => { const a = document.createElement('a'); a.href = url; a.download = `favicon-${size}x${size}.png`; a.click() }
-  const snippet = `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">\n<link rel="apple-touch-icon" href="/favicon-192x192.png">`
-
-  return (
-    <>
-      <section className="flex flex-col gap-2">
-        <FilePicker accept="image/*" onFiles={(f) => { clear(); void add(f) }} label={file ? 'Change image' : 'Choose a logo or icon'} hint="Drop, click, or paste an image. Stays on your device." />
-        <p className="text-sm text-d-muted">Makes square PNG icons from 16 to 512 px. Non-square images are centred, not stretched. No .ico file is created.</p>
-      </section>
-      {error && <Notice tone="error">{error}</Notice>}
-      {tiles.length > 0 ? (
-        <>
-          <ul className="flex flex-wrap items-end gap-3" aria-label="Generated icons">
-            {tiles.map(({ size, url }) => (
-              <li key={size} className="flex flex-col items-center gap-1.5 rounded-d border border-d-border bg-d-raised p-2">
-                <div className="flex h-16 w-16 items-center justify-center rounded-sm bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} width={Math.min(size, 64)} height={Math.min(size, 64)} alt={`${size}px icon`} />
-                </div>
-                <span className="font-mono text-xs tabular-nums text-d-muted">{size}×{size}</span>
-                <IconBtn label={`Download ${size}×${size}`} className="h-11 w-11" onClick={() => dl(url, size)}><Download className="h-4 w-4" aria-hidden /></IconBtn>
-              </li>
-            ))}
-          </ul>
-          <Section title="HTML for your page" actions={<CopyBtn value={snippet} label="Copy" />}>
-            <pre className="overflow-auto rounded-d border border-d-border bg-d-raised p-3 font-mono text-xs text-d-muted">{snippet}</pre>
-          </Section>
-        </>
-      ) : !error && <p className="text-sm text-d-muted">Eight icon sizes will appear here once you choose an image.</p>}
-    </>
-  )
-}
-
 export default function SvgTools(props: ToolProps) {
-  const [tab, setTab] = useState<Tab>('optimize')
   return (
     <Scroll>
-      <Column width="xl">
-        <Seg<Tab> label="SVG tool" value={tab} onChange={setTab} options={[{ value: 'optimize', label: 'Optimize SVG' }, { value: 'favicon', label: 'Favicons' }]} />
-        {tab === 'optimize' ? <Optimize {...props} /> : <Favicons />}
-      </Column>
+      <Column width="xl"><Optimize {...props} /></Column>
     </Scroll>
   )
 }

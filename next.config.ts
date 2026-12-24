@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
       { source: '/tools/image/pdf-tools', destination: '/tools/pdf/pdf-formatting', permanent: true },
       { source: '/tools/pdf/pdf-tools', destination: '/tools/pdf/pdf-formatting', permanent: true },
       { source: '/tools/image/pdf-image-converter', destination: '/tools/pdf/pdf-image-converter', permanent: true },
+      // Image-style tools moved from Visual & Design to Image Tools.
+      { source: '/tools/visual/image-annotator', destination: '/tools/image/image-annotator', permanent: true },
+      { source: '/tools/visual/watermark-studio', destination: '/tools/image/watermark-studio', permanent: true },
+      { source: '/tools/visual/photo-redact', destination: '/tools/image/photo-redact', permanent: true },
+      { source: '/tools/visual/avatar-cropper', destination: '/tools/image/avatar-cropper', permanent: true },
+      { source: '/tools/visual/image-diff', destination: '/tools/image/image-diff', permanent: true },
+      { source: '/tools/visual/color-histogram', destination: '/tools/image/color-histogram', permanent: true },
+      { source: '/tools/visual/dither-lab', destination: '/tools/image/dither-lab', permanent: true },
     ]
   },
 }

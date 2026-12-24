@@ -11,6 +11,7 @@ import { Sidebar } from './Sidebar'
 import { CommandPalette } from './CommandPalette'
 import { HistoryDrawer } from './HistoryDrawer'
 import { LogoImage } from './LogoImage'
+import { PasteFiles } from './PasteFiles'
 import { useTranslation } from '@/lib/i18n'
 
 function Frame({ children }: { children: React.ReactNode }) {
@@ -30,6 +31,7 @@ function Frame({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
+      <PasteFiles />
       {/* Phone: slide-over navigation */}
       {navOpen && (
         <button
