@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 175 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 210 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 175 browser 
 
 ## Tools
 
-175 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+210 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Encoding & Formatting
 
@@ -118,7 +118,6 @@ Offline-first toolbox for developers, students, and office work — 175 browser 
 | Invoice & Receipt Editor | Itemized invoices and receipts with tax, discount, PAID stamp, A4/Letter print. |
 | CSV Mail Merge Studio | Merge CSV/TSV rows into letters, envelopes or plain text; print or download. |
 | Certificate & Batch Diploma Studio | Design landscape certificates in 3 themes; batch-print from a CSV roster. |
-| Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
 | Email Signature HTML Generator | Build Gmail/Outlook-safe HTML email signatures with 4 layouts and one-click copy. |
 | Markdown, ASCII, HTML & LaTeX Table Studio | Spreadsheet-style table editor that exports Markdown, ASCII box, HTML, LaTeX and CSV. |
 | Markdown Slide Deck Studio | Write slides in Markdown, preview live, present fullscreen, print or export HTML. |
@@ -133,7 +132,6 @@ Offline-first toolbox for developers, students, and office work — 175 browser 
 | Timezone Converter | Convert times across timezones and view a live world clock |
 | Unit Converter | Convert length, weight, temperature, and data sizes |
 | Date Calculator | Calculate days between dates and add/subtract business days |
-| Calculator | Scientific and percentage calculator |
 | CSV Editor | View and edit CSV files as a lightweight spreadsheet |
 | Word Counter | Count words, characters, sentences, and estimate reading time |
 | Scratchpad | Local notes and quick to-do list, persisted in browser storage |
@@ -203,9 +201,46 @@ Offline-first toolbox for developers, students, and office work — 175 browser 
 | Statistics Calculator | Mean, median, mode, variance, standard deviation and more |
 | Molar Mass Calculator | Calculate molar mass from a chemical formula like H₂SO₄ |
 | Physics Formula Solver | Solve physics formulas for GLBB, momentum, Ohm's law, and more |
-| Citation Generator | Generate APA, MLA, Chicago citations for books, articles, websites |
 | GPA Calculator | Calculate GPA / IPK using the Indonesian SKS credit system |
 | Fraction Calculator | Add, subtract, multiply, and divide fractions with automatic reduction |
+| Function Grapher | Plot up to 6 functions, parametric and polar curves; roots, peaks, crossings, trace. |
+| Symbolic Calculus & Root Solver | Derivatives, integrals, limits, Taylor series and Newton/bisection/secant roots with plots. |
+| ODE & Slope Field Lab | Slope fields, phase portraits and Euler/Heun/RK4 accuracy against exact solutions. |
+| Linear Programming & Simplex Lab | Two-phase simplex with tableaus, shadow prices, exact fractions and a 2-variable region plot. |
+| Distributions & Hypothesis Tests | Normal/t/chi2/F/binomial/Poisson probabilities, 8 hypothesis tests, confidence intervals |
+| Curve Fitting & Regression | Fit linear, polynomial, exponential, logistic or custom models; R², residuals, AIC |
+| A/B Test Calculator | Z-test, Bayesian P(B>A), expected loss and sample size for conversion experiments |
+| Time Series Forecasting | Moving average, exponential smoothing, Holt-Winters with prediction bands and holdout |
+| Bayes & Diagnostic Test Updater | Positive predictive value, likelihood ratios, sequential evidence and Beta-binomial updating |
+| Chart & Graph Builder | Paste or load a table, get bar, line, area, scatter, pie, histogram or box charts as SVG/PNG. |
+| CSV Pivot Table & Aggregator | Group a CSV by rows and columns; sum, average, count, median, min, max. |
+| K-Means Clustering & PCA Explorer | Cluster numeric data, see elbow, silhouette and a PCA scatter. |
+| ROC Curve, PR & Confusion Matrix Lab | Scores and labels in: ROC/PR curves, AUC, and metrics at any threshold. |
+| Graph & Network Analyzer | Edit graphs as text or on canvas; metrics, shortest path, MST, topo sort, cycles. |
+| Number Theory & BigInt Lab | Primality, factoring, gcd, modular arithmetic, CRT and sequences on big integers. |
+| Markov Chain & Monte Carlo | Stationary distribution, classes, hitting times, absorption, n-step and simulation. |
+| Queueing Theory & Erlang Lab | M/M/1, M/M/c, finite capacity, M/G/1, Erlang B/C and staffing. |
+| Boolean Logic & Truth Table Lab | Truth tables, minimal SOP/POS, Karnaugh map, equivalence and gate diagrams. |
+| Cellular Automata & Game of Life | Life-like 2D rules, Brian's Brain and Wolfram 1D rules with RLE import/export. |
+| Fourier Epicycle Drawer | Draw a shape and watch spinning circles redraw it with a Fourier series |
+| Fractal Explorer: Mandelbrot, Julia & Newton | Explore Mandelbrot, Julia, Burning Ship, Tricorn and Newton fractals on the GPU |
+| Strange Attractors & Chaos | Orbit 3D chaotic systems like Lorenz and Rossler and see sensitive dependence |
+| Geometry & Vector Lab | Shapes, solids, triangles, vectors, coordinate geometry and the unit circle |
+| Periodic Table & Chemistry Lab | 118 elements with properties, plus dilution, gas, molar mass and pH calculators |
+| Chemical Equation Balancer & Stoichiometry | Balance equations exactly, then get moles, grams, limiting reagent and yield |
+| DNA, RNA & Protein Lab | Analyse sequences: GC%, Tm, 6-frame translation, ORFs, restriction sites, protein mass |
+| Flashcards & Spaced Repetition | Make decks and study with SM-2 spaced repetition, quizzes and stats |
+| Electronics & Circuits Lab | Resistor colour code, Ohm's law, dividers, RC/RLC with Bode plots |
+| Projectile & Kinematics Lab | Trajectories with drag and wind, SUVAT solver, free fall and incline |
+| Electric Field & Lorentz Lab | Point-charge field lines, equipotentials, and charged particles in B and E fields |
+| Wave Tank, Interference & Optics | Wave superposition, double slit, 2D ripple tank, Snell's law and thin lens |
+| N-Body Gravity & Chaos Pendulum | Gravity sandbox with orbit presets, plus double and triple pendulum chaos |
+| Beam Shear & Bending Moment | Beam reactions, shear, moment and deflection diagrams with working |
+| Orbital Mechanics & Hohmann Transfer | Orbit period, speeds, Hohmann and bi-elliptic transfers, plane change |
+| Sun, Moon & Sky Calculator | Sunrise, sunset, twilight, sun path and moon phase for any place and date |
+| Epidemic SIR/SEIR & Vaccination Lab | SIR, SEIR and SEIRD curves with vaccination, lockdowns and a spatial grid |
+| Population Dynamics & Ecosystem Lab | Growth, predator-prey, competition and a grid ecosystem |
+| Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
 
 ### Lifestyle
 

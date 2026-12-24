@@ -61,7 +61,6 @@ const descriptions = {
   'timezone-clock': 'Konversi waktu antar zona waktu dan lihat jam dunia secara langsung.',
   'unit-converter': 'Konversi panjang, berat, suhu, dan ukuran data.',
   'date-calculator': 'Hitung selisih tanggal atau tambahkan dan kurangi hari kerja.',
-  'calculator': 'Kalkulator ilmiah dan persentase.',
   'csv-editor': 'Lihat dan edit file CSV dalam lembar kerja sederhana.',
   'word-counter': 'Hitung kata, karakter, kalimat, dan perkiraan waktu baca.',
   'scratchpad': 'Catatan lokal dan daftar tugas singkat yang tersimpan di browser.',
@@ -85,7 +84,6 @@ const descriptions = {
   'statistics-calculator': 'Hitung mean, median, modus, variansi, simpangan baku, dan lainnya.',
   'molar-mass': 'Hitung massa molar dari rumus kimia seperti H₂SO₄.',
   'physics-solver': 'Selesaikan rumus fisika untuk GLBB, momentum, hukum Ohm, dan lainnya.',
-  'citation-generator': 'Buat sitasi APA, MLA, atau Chicago untuk buku, artikel, dan situs web.',
   'gpa-calculator': 'Hitung GPA atau IPK menggunakan sistem kredit SKS Indonesia.',
 }
 

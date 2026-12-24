@@ -22,7 +22,6 @@ const OVERRIDES: Record<string, Domain> = {
   'session-timer': 'instrument',
   'speech-timer': 'instrument',
   'timezone-clock': 'instrument',
-  'calculator': 'instrument',
   'scientific-calculator': 'instrument',
   'password-generator': 'instrument',
   'totp': 'instrument',

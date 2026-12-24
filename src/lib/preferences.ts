@@ -13,7 +13,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
 }
 
 /** Tools that were renamed: saved favorites and recents keep working after a slug change. */
-const RENAMED_TOOLS: Record<string, string> = { 'pdf-tools': 'pdf-formatting' }
+const RENAMED_TOOLS: Record<string, string> = { 'pdf-tools': 'pdf-formatting', 'citation-generator': 'citations', calculator: 'scientific-calculator' }
 const renamed = (ids: unknown): string[] => (Array.isArray(ids) ? [...new Set(ids.map((id) => RENAMED_TOOLS[id] ?? id))] : [])
 
 export function getPreferences(): Preferences {

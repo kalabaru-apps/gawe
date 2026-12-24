@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
       { source: '/tools/visual/image-diff', destination: '/tools/image/image-diff', permanent: true },
       { source: '/tools/visual/color-histogram', destination: '/tools/image/color-histogram', permanent: true },
       { source: '/tools/visual/dither-lab', destination: '/tools/image/dither-lab', permanent: true },
+      // Merged tools: Citation Generator and Calculator were replaced by their richer siblings.
+      { source: '/tools/docs/citations', destination: '/tools/education/citations', permanent: true },
+      { source: '/tools/education/citation-generator', destination: '/tools/education/citations', permanent: true },
+      { source: '/tools/office/calculator', destination: '/tools/education/scientific-calculator', permanent: true },
     ]
   },
 }
