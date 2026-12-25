@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 210 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 349 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,203 +10,454 @@ Offline-first toolbox for developers, students, and office work — 210 browser 
 
 ## Tools
 
-210 tools in 10 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+349 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
-### Encoding & Formatting
+### Developer
+
+**Code and format**
 
 | Tool | Description |
 | --- | --- |
 | JSON Formatter | Format, validate, and explore JSON as a collapsible tree |
-| Data Converter | Convert between JSON, YAML, TOML, CSV, and XML |
 | Base64 | Encode and decode text, files, and images to/from Base64 |
 | URL & HTML Encode | URL encode/decode and HTML entity encode/decode |
-| SQL Formatter | Format and minify SQL queries with keyword highlighting and indentation |
 | Schema Generator | Generate TypeScript interfaces, Zod schemas, and JSON Schema from CSV or JSON |
-| CSV / Excel Merger | Merge multiple CSV files with matching columns into one download |
 | Code Beautifier | Beautify and minify SQL, JavaScript, CSS, and HTML |
-| Case Converter | Convert text between camelCase, snake_case, kebab-case, and more |
-| Line Tools | Sort, deduplicate, reverse, and trim lines of text |
-| String Tools | Slugify, escape, and unescape strings (JSON, SQL, regex) |
-| Morse Code | Encode text to Morse code and decode Morse back to text |
+| Regex Tester | Test regular expressions with live highlighting and explanation |
+| Timestamp Converter | Convert Unix timestamps to human dates and back |
+| Number Base Converter | Convert numbers between binary, octal, decimal, and hex |
+| Fake Data Generator | Generate mock names, emails, addresses, and JSON rows |
+| Text Diff | Compare two text blocks or files side-by-side |
+| Protobuf & Hex Inspector | Decode protobuf payloads from hex, Base64, or a file — with a synced hex dump and optional .proto schema |
+| KTP Mock Generator | Generate fake Indonesian KTP data with structurally valid NIKs for QA and staging tests |
+| JSONL / NDJSON Log Explorer | Open a JSONL or NDJSON log, filter lines, pick fields, and export JSON or CSV on your device. |
 
-### Crypto & Security
+**DevOps and config**
+
+| Tool | Description |
+| --- | --- |
+| Cron Builder | Build and parse cron expressions with human-readable output |
+| Linux Permissions | Convert chmod octal modes to rwx notation and back, with a checkbox grid |
+
+**API and HTTP**
+
+| Tool | Description |
+| --- | --- |
+| HTTP Reference | HTTP status codes and MIME types quick reference |
+| cURL to Code | Convert cURL commands to JavaScript fetch, Axios, Python, Go, and PHP code |
+| API Tester | Test HTTP endpoints and webhooks locally — method, headers, body, response viewer |
+
+### Network and Sharing
+
+**Device Link**
+
+| Tool | Description |
+| --- | --- |
+| QR Code | Generate QR codes and read them via camera or image upload |
+| Styled QR Art Designer | Restyle QR codes with shapes, gradients and a centre badge, export SVG or PNG |
+
+**URLs and HTTP**
+
+| Tool | Description |
+| --- | --- |
+| Subnet Calculator | IPv4 network, broadcast, netmask, wildcard, and usable host range from CIDR or a netmask |
+| UTM Campaign URL Builder & Parser | Add utm_source, medium, campaign, term and content to a link, or parse one. Runs locally. |
+
+**SEO and social meta**
+
+| Tool | Description |
+| --- | --- |
+| OG Card & Banner Generator | Compose social share cards with 6 templates, light or dark theme, a custom logo, and PNG or SVG export |
+
+### Security and Crypto
+
+**Hash and sign**
 
 | Tool | Description |
 | --- | --- |
 | Hash Generator | Generate MD5, SHA-1, SHA-256, SHA-512, and HMAC hashes |
+| JWT Decoder | Decode and inspect JWT tokens : header, payload, expiry |
+| UUID / ULID Generator | Generate UUIDs (v1, v4, v5) and ULIDs |
+| Duplicate File Finder | Find byte-identical files by size, then SHA-256 hash. Reports only, never deletes anything. |
+
+**Passwords and vault**
+
+| Tool | Description |
+| --- | --- |
 | Password Generator | Generate secure passwords with entropy and strength meter |
 | Bcrypt | Hash and verify passwords with bcrypt |
 | AES Encrypt/Decrypt | Encrypt and decrypt text with AES |
-| JWT Decoder | Decode and inspect JWT tokens : header, payload, expiry |
-| UUID / ULID Generator | Generate UUIDs (v1, v4, v5) and ULIDs |
 | TOTP / 2FA Generator | Generate time-based one-time passwords for 2FA for testing and app development purposes. |
-| QR Code | Generate QR codes and read them via camera or image upload |
+| Encrypted Local Vault | Passwords and notes sealed with AES-256-GCM under your passphrase; locks after 5 idle minutes. |
 
-### Developer Utilities
+**Privacy and PII**
 
 | Tool | Description |
 | --- | --- |
-| Regex Tester | Test regular expressions with live highlighting and explanation |
-| Cron Builder | Build and parse cron expressions with human-readable output |
-| Timestamp Converter | Convert Unix timestamps to human dates and back |
-| Number Base Converter | Convert numbers between binary, octal, decimal, and hex |
-| Color Converter | Convert colors between HEX, RGB, HSL with contrast checker |
-| Fake Data Generator | Generate mock names, emails, addresses, and JSON rows |
-| Text Diff | Compare two text blocks or files side-by-side |
-| Markdown ↔ HTML | Convert Markdown to HTML and back with live preview |
+| PII Scrubber for Text, Logs & Data | Find emails, phones, NIK, NPWP, card numbers, IPs and IBAN in text. Redact, mask or pseudonymize. |
+| Office Document Metadata Cleaner | Remove author, edit history, comments and hidden text from Word, Excel and PowerPoint files. |
+
+### Data and Spreadsheets
+
+**JSON and SQL**
+
+| Tool | Description |
+| --- | --- |
+| Data Converter | Convert between JSON, YAML, TOML, CSV, and XML |
+| SQL Formatter | Format and minify SQL queries with keyword highlighting and indentation |
+| JSON & CSV to SQL INSERT and DDL | Turn CSV or JSON into CREATE TABLE and INSERT SQL for PostgreSQL, MySQL or SQLite. |
+
+**CSV and Excel**
+
+| Tool | Description |
+| --- | --- |
+| CSV / Excel Merger | Merge multiple CSV files with matching columns into one download |
+| CSV Editor | View and edit CSV files as a lightweight spreadsheet |
+| Join & Lookup Two CSVs | Join two tables on key columns (inner, left, right, full) or look up one value per row. |
+| Excel (.xlsx) to CSV, JSON & Markdown | Excel or CSV sheet to CSV, JSON or Markdown, and CSV or JSON to .xlsx. Runs on your device. |
+| Mini Spreadsheet with Formulas | Type cells and Excel-style formulas, import and export CSV or .xlsx, on your device. |
+| Excel Formula Explainer (EN & ID) | Explain an Excel formula step by step and switch function names between English and Indonesian. |
+
+**Cleaning**
+
+| Tool | Description |
+| --- | --- |
+| CSV Cleaner & Deduplicator | Trim spaces, drop blank rows, de-duplicate by key, filter, change case. CSV in, CSV out. |
+| Column Toolkit | Split, merge, regex-replace, fill down, trim, change case of columns. Keep, reorder, rename. |
+| Bulk Validator: Email, Phone, NIK, IBAN | Check a column of emails, Indonesian mobile numbers, IBANs, NIKs or NPWPs. Format and checksum only. |
+| CSV & JSON Table Diff by Key | Compare two CSV or JSON tables by key: added, removed and changed rows with cell deltas. |
+| Dataset Anonymizer | Mask, hash, rename or drop table columns for sharing, keeping the row count. |
+| Fuzzy Duplicate & Name Matcher | Find names that are probably the same across two lists or inside one list, with scores. |
+
+### Text and Writing
+
+**Convert and clean**
+
+| Tool | Description |
+| --- | --- |
+| Case Converter | Convert text between camelCase, snake_case, kebab-case, and more |
+| Line Tools | Sort, deduplicate, reverse, and trim lines of text |
+| String Tools | Slugify, escape, and unescape strings (JSON, SQL, regex) |
+| Morse Code | Encode text to Morse code and decode Morse back to text |
 | Lorem Ipsum | Generate lorem ipsum placeholder text by words, sentences, or paragraphs |
-| HTTP Reference | HTTP status codes and MIME types quick reference |
+| Pastebin | Local pastebin : save and retrieve text snippets by name |
+| Text Cleaner | Fix broken text from PDFs and emails: title case, clean spacing, remove junk characters |
+| Terbilang & Number to Words | Write whole numbers and rupiah in Indonesian words, plus English. |
+
+**Markdown and HTML**
+
+| Tool | Description |
+| --- | --- |
+| Markdown ↔ HTML | Convert Markdown to HTML and back with live preview |
 | Markdown Editor | Offline markdown editor : open, edit, and save .md files from your local disk |
-| cURL to Code | Convert cURL commands to JavaScript fetch, Axios, Python, Go, and PHP code |
-| API Tester | Test HTTP endpoints and webhooks locally — method, headers, body, response viewer |
-| Protobuf & Hex Inspector | Decode protobuf payloads from hex, Base64, or a file — with a synced hex dump and optional .proto schema |
-| KTP Mock Generator | Generate fake Indonesian KTP data with structurally valid NIKs for QA and staging tests |
-| Subnet Calculator | IPv4 network, broadcast, netmask, wildcard, and usable host range from CIDR or a netmask |
-| Linux Permissions | Convert chmod octal modes to rwx notation and back, with a checkbox grid |
+| Markdown, ASCII, HTML & LaTeX Table Studio | Spreadsheet-style table editor that exports Markdown, ASCII box, HTML, LaTeX and CSV. |
 
-### Image Tools
+**Analyse**
 
 | Tool | Description |
 | --- | --- |
-| Image Converter | Convert images between PNG, JPG, WebP, and AVIF formats |
-| Image Resize | Resize, crop, and compress images in the browser |
-| SVG Tools | Optimize SVGs and generate favicons from SVG or image |
-| Image → Base64 | Convert images to Base64 data URIs for embedding in CSS or HTML |
-| EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG, PNG, and HEIC/HEVC images before sharing |
-| Photo Editor | Crop, rotate, straighten and tune colours of a photo, then export. |
-| Background Remover | Remove plain backgrounds by colour, then fix edges with a brush. Not AI. |
-| Collage & Before/After Maker | Arrange 1-9 photos in a grid or before/after split and export one image. |
-| Grid Splitter & Carousel Slicer | Slice an image into grid tiles or carousel slides, numbered for posting, as ZIP. |
-| Passport & ID Photo Maker | Crop to passport/ID size at exact pixels, with print sheets for 4x6, A4 and 10x15. |
-| Compress to Exact File Size | Compress images to under a target size (KB/MB) with the least quality loss. |
-| Favicon & App Icon Pack | Make favicon.ico, PNGs, manifest and HTML tags from one image, as a ZIP. |
-| Image Upscaler & Sharpener | Enlarge 2-4x with Lanczos resampling and sharpening. Not AI: it cannot invent detail. |
-| Document Scanner | Straighten a photographed page or whiteboard by its four corners, then clean it up. |
-| Color Grader & LUT Export | Grade a photo with sliders and looks, and export the look as a .cube LUT. |
-| Image Annotator | Annotate and mark up screenshots and images |
-| Watermark Studio | Stamp tiled or corner text watermarks on photos, locally |
-| Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
-| Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
-| Visual Image Diff | Compare two images pixel by pixel, highlight changes, and report difference metrics |
-| RGB Histogram | Show the red, green, blue, and brightness distribution of an image to spot clipping and exposure issues |
-| Dither Lab | Dither photos into a few gray steps with Floyd–Steinberg, Bayer, or threshold |
-| Batch File & EXIF Renamer | Rename many files with rules and EXIF tokens, download as a ZIP with a map |
+| Word Counter | Count words, characters, sentences, and estimate reading time |
 
-### PDF Tools
+### Documents and Office
 
-| Tool | Description |
-| --- | --- |
-| PDF ↔ Images | Convert PDF pages to images or combine images into a PDF |
-| PDF Formatting | Split, merge, and rotate PDF pages — fully offline |
-| PDF Sign | Draw, type, or upload a signature and place it on your PDF — fully offline |
-| PDF Compress | Shrink a PDF by compressing the pictures inside it — fully offline |
-| PDF Redaction & Metadata Sanitizer | Permanently strip PDF metadata and burn opaque redaction boxes, offline. |
-| PDF Fillable Form Builder & Filler | Fill AcroForm fields, add text, checkbox or dropdown fields, and flatten the PDF. |
-| PDF Digital Signature Inspector | Check who signed a PDF and whether it changed after signing. |
-| PDF Compare (Side-by-Side & Word Diff) | Compare two PDF versions: word diff per page with side-by-side page images. |
-| PDF Page Organizer | Reorder, rotate, duplicate or delete PDF pages visually, then save a new PDF. |
-| PDF Watermark, Bates & Page Numbers | Add watermarks, headers, footers, page numbers and Bates stamps with live preview. |
-| PDF N-Up & Booklet Printing | Print 2, 4, 6 or 9 pages per sheet, or build a fold-in-half booklet. |
-
-### Document Tools
+**Letters and CVs**
 
 | Tool | Description |
 | --- | --- |
 | ATS Resume Builder | Single-column, ATS-safe resume with live preview, ATS check, print and .txt export. |
 | ATS Resume vs Job Description Matcher | Score resume keyword coverage, missing JD skills, section hygiene and measurable results. |
 | Cover Letter Builder & PDF Exporter | Draft cover letters in three tones and layouts with word count; print or save as PDF. |
-| Invoice & Receipt Editor | Itemized invoices and receipts with tax, discount, PAID stamp, A4/Letter print. |
-| CSV Mail Merge Studio | Merge CSV/TSV rows into letters, envelopes or plain text; print or download. |
-| Certificate & Batch Diploma Studio | Design landscape certificates in 3 themes; batch-print from a CSV roster. |
-| Email Signature HTML Generator | Build Gmail/Outlook-safe HTML email signatures with 4 layouts and one-click copy. |
-| Markdown, ASCII, HTML & LaTeX Table Studio | Spreadsheet-style table editor that exports Markdown, ASCII box, HTML, LaTeX and CSV. |
-| Markdown Slide Deck Studio | Write slides in Markdown, preview live, present fullscreen, print or export HTML. |
-| Business Card & Badge Sheet | Design front/back cards or badges with a vCard QR and print crop-mark sheets. |
-| ICS Calendar to Printable Planner | Turn .ics files into printable monthly wall calendars and weekly agendas. |
+| Job Application Letter | Apply for a job with a short formal cover letter. |
+| Resignation Letter | Resign from your job with a last working day. |
+| Absence or Leave Notice | Tell school or work you cannot attend for some days. |
+| Leave Request Letter | Ask your employer for annual or special leave. |
+| Statement or Certificate Letter | Write a simple statement from an office or RT/RW. |
+| Personal Statement Letter | Sign a written statement of personal facts. |
+| General Request Letter | Ask an office or company for a service or approval. |
+| Invitation Letter | Invite people to a meeting, event, or celebration. |
+| Objection Letter | Object formally to a decision, fee, or notice. |
+| Consumer Complaint Letter | Complain to a seller or provider about a product or service. |
+| Public Information Request Letter | Ask a public body for information under the openness law. |
+| Information Refusal Objection | Appeal a refused or ignored public information request. |
+| Recommendation Letter | Write a recommendation for someone you know well. |
+| Lost Item Statement | Report lost documents or items for a replacement. |
+| Payment Relief Request | Ask a creditor for installments or a reduced payment. |
+| Deadline Extension Request | Ask for more time to submit or finish something. |
+| Scholarship Application Letter | Apply for a scholarship with your background and goals. |
+| Resignation Letter (English) | Formal resignation letter in English with a last working day. |
+| Complaint Letter (English) | Formal English complaint about a product or service. |
+| Reference Request (English) | Ask a former manager or teacher for a reference, in English. |
 
-### Office Productivity
+**Forms and labels**
 
 | Tool | Description |
 | --- | --- |
-| Pomodoro | Pomodoro timer and stopwatch for focused work sessions |
-| Timezone Converter | Convert times across timezones and view a live world clock |
-| Unit Converter | Convert length, weight, temperature, and data sizes |
-| Date Calculator | Calculate days between dates and add/subtract business days |
-| CSV Editor | View and edit CSV files as a lightweight spreadsheet |
-| Word Counter | Count words, characters, sentences, and estimate reading time |
-| Scratchpad | Local notes and quick to-do list, persisted in browser storage |
-| Meeting Cost | Calculate the real cost of a meeting based on attendees and salaries |
-| Pastebin | Local pastebin : save and retrieve text snippets by name |
-| Task Tracker | Offline Kanban board : columns, cards, labels, checklists and due dates |
-| Session Timer | Multi-timer stopwatch for tracking billable hours across projects |
-| Text Cleaner | Fix broken text from PDFs and emails: title case, clean spacing, remove junk characters |
-| Speech Timer | Estimate speaking time for scripts and presentations by word count and pace |
-| Working Hours Calculator | Calculate total hours worked from start/end times with break deductions and overtime |
-| Income Tax Calculator (PPh 21) | Calculate Indonesian income tax, BPJS Kesehatan, and BPJS Ketenagakerjaan from gross salary or take-home pay |
-| VAT Calculator (PPN) | Calculate Indonesian VAT (PPN) on purchases, both inclusive and exclusive of tax |
-| Loan Calculator | Fixed-rate loan monthly payment, total interest, and full amortization schedule |
-| Bill Splitter | Add tip to a bill and split the total evenly between people |
-| Random Picker | Draw one or more random options from a list, fair and offline |
+| CSV Mail Merge Studio | Merge CSV/TSV rows into letters, envelopes or plain text; print or download. |
+| Certificate & Batch Diploma Studio | Design landscape certificates in 3 themes; batch-print from a CSV roster. |
+| Business Card & Badge Sheet | Design front/back cards or badges with a vCard QR and print crop-mark sheets. |
+| ICS Calendar to Printable Planner | Turn .ics files into printable monthly wall calendars and weekly agendas. |
+| Label and Envelope Printer | Address labels or DL envelopes from a CSV list. PDF at real size, with test page. |
+| Printable Form Designer | Build a blank A4 form: lines, boxes, checkboxes, dates, signature. Export PDF. |
 
-### Visual & Design
+**Email and eBook**
+
+| Tool | Description |
+| --- | --- |
+| Email Signature HTML Generator | Build Gmail/Outlook-safe HTML email signatures with 4 layouts and one-click copy. |
+| Email File Viewer (.eml) | Read .eml headers, text and HTML body, and save attachments. |
+
+**Slides and tables**
+
+| Tool | Description |
+| --- | --- |
+| Markdown Slide Deck Studio | Write slides in Markdown, preview live, present fullscreen, print or export HTML. |
+| HTML and Markdown to Print PDF | Turn Markdown or HTML into a clean page. Print or save as PDF, scripts removed. |
+| Org Chart Builder | Draw an org chart from names, roles and reporting lines. Export SVG, PNG or CSV. |
+
+**Office letters**
+
+| Tool | Description |
+| --- | --- |
+| Assignment Letter | Assign staff to a task or trip with purpose, dates and budget. |
+| Circular Letter | Internal circular to staff about a rule, change or instruction. |
+| Official Notice | Notice of an event, change or schedule for staff, clients or partners. |
+| Business Offer Letter | Price offer for products or services with tax note and validity date. |
+| Purchase Order | Order letter for goods or services with items, total, delivery and payment. |
+| Transmittal Cover Letter | Cover letter listing the documents you send, with count and purpose. |
+| Employment Certificate | Certificate confirming an employee's position, start date and status. |
+| Warning Letter 1 (SP 1) | First internal HR warning with violation, rule, validity and deadline. |
+| Warning Letter 2 (SP 2) | Second HR warning that refers to the first warning and sets a deadline. |
+| Warning Letter 3 (SP 3) | Final HR warning that refers to SP 2 and notes possible further action. |
+| Termination of Employment Letter | Employment termination letter with reason, last day and entitlements. |
+| Meeting Minutes | Minutes of a meeting: attendees, agenda, decisions and follow-up. |
+| Handover Minutes | Handover record of items or duties with condition, signed by both parties. |
+| Approval Letter | Formal approval of a request, with optional conditions and validity date. |
+| Rejection Letter | Polite decline of a request with reason and an optional alternative. |
+| Meeting Minutes & Action Items | Agenda, attendees, decisions and action items. Export DOCX or PDF. |
+| Proposal & Quote PDF Maker | Quote or proposal with items, discount, VAT toggle and terms. PDF or DOCX. |
+
+**Office files**
+
+| Tool | Description |
+| --- | --- |
+| Word (.docx) Viewer & Converter | Read a .docx safely in a sandboxed page, then export Markdown, plain text or HTML. Macros never run. |
+| Timesheet and Expense Report | Weekly hours with overtime above a set limit, plus expenses. Export CSV or PDF. |
+
+### PDF
+
+**Convert**
+
+| Tool | Description |
+| --- | --- |
+| PDF ↔ Images | Convert PDF pages to images or combine images into a PDF |
+| PDF Compress | Shrink a PDF by compressing the pictures inside it — fully offline |
+| PDF OCR: Searchable PDF from Scans | Make a scanned PDF searchable: keep each page image, add an invisible text layer. |
+| PDF to Text & Markdown | Extract text from a PDF page by page into TXT or Markdown, with blank-page warnings. |
+| PDF Table Extractor to CSV | Finds tables in a text PDF and exports rows to CSV or XLSX, page by page. Stays on your device. |
+| Bank Statement & Invoice PDF to CSV | Turns statement lines into date, debit, credit and balance, flagging rows that do not reconcile. |
+| PDF Unlock & Repair | Open a password-protected PDF, or rebuild an encrypted or damaged one as page images |
+
+**Edit pages**
+
+| Tool | Description |
+| --- | --- |
+| PDF Formatting | Split, merge, and rotate PDF pages — fully offline |
+| PDF Page Organizer | Reorder, rotate, duplicate or delete PDF pages visually, then save a new PDF. |
+| PDF N-Up & Booklet Printing | Print 2, 4, 6 or 9 pages per sheet, or build a fold-in-half booklet. |
+
+**Sign and secure**
+
+| Tool | Description |
+| --- | --- |
+| PDF Sign | Draw, type, or upload a signature and place it on your PDF — fully offline |
+| PDF Redaction & Metadata Sanitizer | Permanently strip PDF metadata and burn opaque redaction boxes, offline. |
+| PDF Digital Signature Inspector | Check who signed a PDF and whether it changed after signing. |
+
+**Review and annotate**
+
+| Tool | Description |
+| --- | --- |
+| PDF Fillable Form Builder & Filler | Fill AcroForm fields, add text, checkbox or dropdown fields, and flatten the PDF. |
+| PDF Compare (Side-by-Side & Word Diff) | Compare two PDF versions: word diff per page with side-by-side page images. |
+| PDF Watermark, Bates & Page Numbers | Add watermarks, headers, footers, page numbers and Bates stamps with live preview. |
+| PDF Highlighter & Ink Annotator | Highlight text and draw ink on PDF pages with a mouse, finger or pen, then save a marked copy. |
+| PDF Bookmarks & Outline Editor | View, add, rename and reorder PDF bookmarks as a tree, then save a copy with the new outline. |
+
+### Images and Photo
+
+**Convert and compress**
+
+| Tool | Description |
+| --- | --- |
+| Image Converter | Convert images between PNG, JPG, WebP, and AVIF formats |
+| SVG Tools | Optimize SVGs and generate favicons from SVG or image |
+| Image → Base64 | Convert images to Base64 data URIs for embedding in CSS or HTML |
+| Compress to Exact File Size | Compress images to under a target size (KB/MB) with the least quality loss. |
+| Batch File & EXIF Renamer | Rename many files with rules and EXIF tokens, download as a ZIP with a map |
+| Image OCR & Text Extractor | Read printed text from a PNG, JPG or WebP on your device, with word confidence. |
+| HEIC to JPG, PNG & WebP | Convert iPhone and Android HEIC/HEIF photos to JPEG, PNG or WebP. Runs offline; nothing uploaded. |
+
+**Edit**
+
+| Tool | Description |
+| --- | --- |
+| Image Resize | Resize, crop, and compress images in the browser |
+| Photo Editor | Crop, rotate, straighten and tune colours of a photo, then export. |
+| Background Remover | Remove plain backgrounds by colour, then fix edges with a brush. Not AI. |
+| Collage & Before/After Maker | Arrange 1-9 photos in a grid or before/after split and export one image. |
+| Image Upscaler & Sharpener | Enlarge 2-4x with Lanczos resampling and sharpening. Not AI: it cannot invent detail. |
+| Document Scanner | Straighten a photographed page or whiteboard by its four corners, then clean it up. |
+| Color Grader & LUT Export | Grade a photo with sliders and looks, and export the look as a .cube LUT. |
+| Image Annotator | Annotate and mark up screenshots and images |
+| Watermark Studio | Stamp tiled or corner text watermarks on photos, locally |
+| Visual Image Diff | Compare two images pixel by pixel, highlight changes, and report difference metrics |
+| RGB Histogram | Show the red, green, blue, and brightness distribution of an image to spot clipping and exposure issues |
+| Dither Lab | Dither photos into a few gray steps with Floyd–Steinberg, Bayer, or threshold |
+| Image Colour Picker & Palette | Pick exact pixel colours from a photo and extract a 5 to 12 colour palette |
+| Long Screenshot Stitcher | Stack screenshots top to bottom and remove the repeated overlap between them |
+| GIF Maker & Optimizer | Combine images into a looping GIF with per-frame delay and a 256-colour palette. |
+
+**Privacy and IDs**
+
+| Tool | Description |
+| --- | --- |
+| EXIF Remover | Strip EXIF metadata (GPS, camera, dates) from JPEG, PNG, and HEIC/HEVC images before sharing |
+| Passport & ID Photo Maker | Crop to passport/ID size at exact pixels, with print sheets for 4x6, A4 and 10x15. |
+| Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
+| Signature Pad & Stamp | Draw a signature with mouse, touch or pen. Export transparent PNG at 1x or 2x, plus a text stamp. |
+| ID Copy Sheet with Watermark | Up to 4 ID photos on A4 at real size, with a purpose watermark. Export PDF or PNG. |
+
+**Social and web**
+
+| Tool | Description |
+| --- | --- |
+| Grid Splitter & Carousel Slicer | Slice an image into grid tiles or carousel slides, numbered for posting, as ZIP. |
+| Favicon & App Icon Pack | Make favicon.ico, PNGs, manifest and HTML tags from one image, as a ZIP. |
+| Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
+| Social Image Resizer with Safe Zones | Resize images to social post, story and card sizes with a safe-zone guide. Exports PNG, JPEG or ZIP. |
+
+### Design and Visual
+
+**CSS and layout**
 
 | Tool | Description |
 | --- | --- |
 | CSS Generators | Generate CSS box-shadow and gradient values with live preview |
-| Whiteboard | Freeform drawing and diagramming canvas |
-| Mermaid Diagrams | Render Mermaid flowcharts and diagrams from text |
-| Color Palette | Color wheel, palette generator, and harmony explorer |
-| Screenshot Frame & Mockup | Pad a screenshot with a gradient background, rounded corners, and shadow, then export PNG |
-| OG Card & Banner Generator | Compose social share cards with 6 templates, light or dark theme, a custom logo, and PNG or SVG export |
-| Monogram Logo Maker | Create a letter monogram badge in a circle, square, rounded, or hexagon shape and export SVG |
-| Color Ramp & Design Tokens | Generate a 50–900 shade scale from one color and export CSS variables, Tailwind v4 theme, or DTCG JSON |
 | CSS Grid & Flexbox Builder | Build grid and flexbox layouts visually, then copy clean CSS and HTML. |
 | Keyframe Animation & Easing Studio | Timeline keyframes, draggable easing curve, live preview, copyable @keyframes CSS. |
 | Mesh Gradient Studio | Drag colour points to make mesh gradients. Copy CSS, download SVG or PNG. |
-| Colorblind & Contrast Auditor | WCAG contrast matrix and colour-blindness simulation for palettes and images. |
-| Type Scale & Font Pairing Lab | Modular type scale and system-font pairings, exported as CSS, Tailwind v4 or JSON. |
+
+**Vector and diagrams**
+
+| Tool | Description |
+| --- | --- |
+| Whiteboard | Freeform drawing and diagramming canvas |
+| Mermaid Diagrams | Render Mermaid flowcharts and diagrams from text |
+| Monogram Logo Maker | Create a letter monogram badge in a circle, square, rounded, or hexagon shape and export SVG |
+| Raster-to-SVG Vector Tracer | Trace logos and flat art into layered, colour-separated SVG paths. |
+| ASCII Tree, Flow & Sequence | Turn outlines, step chains and chat logs into text diagrams |
+| SVG Studio | Inspect, recolor, edit and export one SVG as SVG, PNG or multi-size ICO |
+| Bezier & Clip-Path Studio | Draw SVG paths, shape CSS clip-paths, tune cubic-bezier easing and linear() |
+| SVG Waves, Peaks & Blobs | Seeded wave dividers, peak/zigzag/step edges and organic blobs as SVG, PNG or CSS |
+| SVG Icon Pack Bundler | Clean many SVGs and export React, Vue, sprite and SVG files as one ZIP |
+| Flowchart & Diagrammer | Drag shapes, connect with elbow or straight arrows, auto-layout, export SVG/PNG/JSON. |
+| Floor Plan & Room Planner | Draw walls to scale, add doors, windows, furniture, read room areas in m2 or ft2. |
+| Isometric & Perspective Sketch | Shaded isometric boxes, axis-snapped pen, one- and two-point perspective guides. |
+
+**Generative**
+
+| Tool | Description |
+| --- | --- |
 | Spirograph & Guilloche Studio | Layered spirograph, guilloche and seamless-tile curves with animated drawing; SVG/PNG |
 | Voronoi & Delaunay Studio | Drag points, exact Voronoi cells, Delaunay, Lloyd relaxation, stained glass; SVG/PNG |
 | L-System Botanical & Plotter Studio | Grow plants and fractals from rewrite rules; SVG layers per depth for pen plotters |
 | Symmetry Mandala & Kaleidoscope Painter | Paint with N-fold mirrored strokes, neon glow and rainbow; vector SVG/PNG export |
 | Lottie Player & Palette Tinter | Play Lottie JSON, recolour fills and strokes, export JSON, PNG frame or PNG ZIP. |
 | GLSL Fragment Shader Studio | Write Shadertoy-style fragment shaders with sliders, presets and PNG snapshot. |
-| Raster-to-SVG Vector Tracer | Trace logos and flat art into layered, colour-separated SVG paths. |
-| Font Inspector & Subsetter | Preview, inspect and subset TTF/OTF/WOFF fonts, with @font-face CSS output |
-| Aspect, DPI & Pixel Calculator | Aspect ratios, print pixel sizes, effective DPI, screen PPI and @2x/@3x sizes |
-| Lo-Fi Wireframe Builder | Stack page blocks into a grayscale sketch; export SVG, PNG or HTML skeleton |
-| ASCII Tree, Flow & Sequence | Turn outlines, step chains and chat logs into text diagrams |
 | Flow Field Studio | Seeded curl-noise ribbon posters you can bend by dragging; export PNG or SVG. |
 | String Art Weaver | Turn a photo or template into a nail-and-thread plan with a pin list. |
 | Ebru Marbling Studio | Drop ink, rake it with a comb or swirl it; export PNG or SVG. |
 | Flipbook GIF Animator | Draw frame by frame with onion skin; export GIF, spritesheet or ZIP. |
-| SVG Studio | Inspect, recolor, edit and export one SVG as SVG, PNG or multi-size ICO |
-| Bezier & Clip-Path Studio | Draw SVG paths, shape CSS clip-paths, tune cubic-bezier easing and linear() |
-| SVG Waves, Peaks & Blobs | Seeded wave dividers, peak/zigzag/step edges and organic blobs as SVG, PNG or CSS |
-| SVG Icon Pack Bundler | Clean many SVGs and export React, Vue, sprite and SVG files as one ZIP |
+
+**Print**
+
+| Tool | Description |
+| --- | --- |
+| Aspect, DPI & Pixel Calculator | Aspect ratios, print pixel sizes, effective DPI, screen PPI and @2x/@3x sizes |
 | CMYK Soft-Proof & Ink Coverage | Preview CMYK separations, print dullness and over-limit ink on any image |
 | Print Bleed & Press Sheet Builder | Add bleed, crop marks and colour bars to artwork and export a true-size PDF |
-| Styled QR Art Designer | Restyle QR codes with shapes, gradients and a centre badge, export SVG or PNG |
-| Flowchart & Diagrammer | Drag shapes, connect with elbow or straight arrows, auto-layout, export SVG/PNG/JSON. |
-| Floor Plan & Room Planner | Draw walls to scale, add doors, windows, furniture, read room areas in m2 or ft2. |
-| Isometric & Perspective Sketch | Shaded isometric boxes, axis-snapped pen, one- and two-point perspective guides. |
 
-### Education & Study
+### UI/UX and Product Design
+
+**Systems and tokens**
+
+| Tool | Description |
+| --- | --- |
+| Color Converter | Convert colors between HEX, RGB, HSL with contrast checker |
+| Color Palette | Color wheel, palette generator, and harmony explorer |
+| Color Ramp & Design Tokens | Generate a 50–900 shade scale from one color and export CSS variables, Tailwind v4 theme, or DTCG JSON |
+| Type Scale & Font Pairing Lab | Modular type scale and system-font pairings, exported as CSS, Tailwind v4 or JSON. |
+
+**Assets and brand**
+
+| Tool | Description |
+| --- | --- |
+| Screenshot Frame & Mockup | Pad a screenshot with a gradient background, rounded corners, and shadow, then export PNG |
+| Font Inspector & Subsetter | Preview, inspect and subset TTF/OTF/WOFF fonts, with @font-face CSS output |
+
+**Accessibility and QA**
+
+| Tool | Description |
+| --- | --- |
+| Colorblind & Contrast Auditor | WCAG contrast matrix and colour-blindness simulation for palettes and images. |
+
+**Flows and prototypes**
+
+| Tool | Description |
+| --- | --- |
+| Lo-Fi Wireframe Builder | Stack page blocks into a grayscale sketch; export SVG, PNG or HTML skeleton |
+
+### Education and Science
+
+**Physics and engineering**
+
+| Tool | Description |
+| --- | --- |
+| Unit Converter | Convert length, weight, temperature, and data sizes |
+| Physics Formula Solver | Solve physics formulas for GLBB, momentum, Ohm's law, and more |
+| Electronics & Circuits Lab | Resistor colour code, Ohm's law, dividers, RC/RLC with Bode plots |
+| Projectile & Kinematics Lab | Trajectories with drag and wind, SUVAT solver, free fall and incline |
+| Electric Field & Lorentz Lab | Point-charge field lines, equipotentials, and charged particles in B and E fields |
+| Wave Tank, Interference & Optics | Wave superposition, double slit, 2D ripple tank, Snell's law and thin lens |
+| N-Body Gravity & Chaos Pendulum | Gravity sandbox with orbit presets, plus double and triple pendulum chaos |
+| Beam Shear & Bending Moment | Beam reactions, shear, moment and deflection diagrams with working |
+| Orbital Mechanics & Hohmann Transfer | Orbit period, speeds, Hohmann and bi-elliptic transfers, plane change |
+
+**Math**
 
 | Tool | Description |
 | --- | --- |
 | Quadratic Solver | Solve ax² + bx + c = 0 with step-by-step working |
 | Matrix Calculator | Add, multiply, determinant, inverse, and transpose matrices |
 | Scientific Calculator | Full scientific calculator with trig, log, and constants |
-| Statistics Calculator | Mean, median, mode, variance, standard deviation and more |
-| Molar Mass Calculator | Calculate molar mass from a chemical formula like H₂SO₄ |
-| Physics Formula Solver | Solve physics formulas for GLBB, momentum, Ohm's law, and more |
-| GPA Calculator | Calculate GPA / IPK using the Indonesian SKS credit system |
 | Fraction Calculator | Add, subtract, multiply, and divide fractions with automatic reduction |
 | Function Grapher | Plot up to 6 functions, parametric and polar curves; roots, peaks, crossings, trace. |
 | Symbolic Calculus & Root Solver | Derivatives, integrals, limits, Taylor series and Newton/bisection/secant roots with plots. |
 | ODE & Slope Field Lab | Slope fields, phase portraits and Euler/Heun/RK4 accuracy against exact solutions. |
 | Linear Programming & Simplex Lab | Two-phase simplex with tableaus, shadow prices, exact fractions and a 2-variable region plot. |
+| Graph & Network Analyzer | Edit graphs as text or on canvas; metrics, shortest path, MST, topo sort, cycles. |
+| Number Theory & BigInt Lab | Primality, factoring, gcd, modular arithmetic, CRT and sequences on big integers. |
+| Boolean Logic & Truth Table Lab | Truth tables, minimal SOP/POS, Karnaugh map, equivalence and gate diagrams. |
+| Fourier Epicycle Drawer | Draw a shape and watch spinning circles redraw it with a Fourier series |
+| Fractal Explorer: Mandelbrot, Julia & Newton | Explore Mandelbrot, Julia, Burning Ship, Tricorn and Newton fractals on the GPU |
+| Strange Attractors & Chaos | Orbit 3D chaotic systems like Lorenz and Rossler and see sensitive dependence |
+| Geometry & Vector Lab | Shapes, solids, triangles, vectors, coordinate geometry and the unit circle |
+
+**Statistics**
+
+| Tool | Description |
+| --- | --- |
+| Statistics Calculator | Mean, median, mode, variance, standard deviation and more |
 | Distributions & Hypothesis Tests | Normal/t/chi2/F/binomial/Poisson probabilities, 8 hypothesis tests, confidence intervals |
 | Curve Fitting & Regression | Fit linear, polynomial, exponential, logistic or custom models; R², residuals, AIC |
 | A/B Test Calculator | Z-test, Bayesian P(B>A), expected loss and sample size for conversion experiments |
@@ -216,33 +467,260 @@ Offline-first toolbox for developers, students, and office work — 210 browser 
 | CSV Pivot Table & Aggregator | Group a CSV by rows and columns; sum, average, count, median, min, max. |
 | K-Means Clustering & PCA Explorer | Cluster numeric data, see elbow, silhouette and a PCA scatter. |
 | ROC Curve, PR & Confusion Matrix Lab | Scores and labels in: ROC/PR curves, AUC, and metrics at any threshold. |
-| Graph & Network Analyzer | Edit graphs as text or on canvas; metrics, shortest path, MST, topo sort, cycles. |
-| Number Theory & BigInt Lab | Primality, factoring, gcd, modular arithmetic, CRT and sequences on big integers. |
 | Markov Chain & Monte Carlo | Stationary distribution, classes, hitting times, absorption, n-step and simulation. |
 | Queueing Theory & Erlang Lab | M/M/1, M/M/c, finite capacity, M/G/1, Erlang B/C and staffing. |
-| Boolean Logic & Truth Table Lab | Truth tables, minimal SOP/POS, Karnaugh map, equivalence and gate diagrams. |
-| Cellular Automata & Game of Life | Life-like 2D rules, Brian's Brain and Wolfram 1D rules with RLE import/export. |
-| Fourier Epicycle Drawer | Draw a shape and watch spinning circles redraw it with a Fourier series |
-| Fractal Explorer: Mandelbrot, Julia & Newton | Explore Mandelbrot, Julia, Burning Ship, Tricorn and Newton fractals on the GPU |
-| Strange Attractors & Chaos | Orbit 3D chaotic systems like Lorenz and Rossler and see sensitive dependence |
-| Geometry & Vector Lab | Shapes, solids, triangles, vectors, coordinate geometry and the unit circle |
+
+**Chemistry and biology**
+
+| Tool | Description |
+| --- | --- |
+| Molar Mass Calculator | Calculate molar mass from a chemical formula like H₂SO₄ |
 | Periodic Table & Chemistry Lab | 118 elements with properties, plus dilution, gas, molar mass and pH calculators |
 | Chemical Equation Balancer & Stoichiometry | Balance equations exactly, then get moles, grams, limiting reagent and yield |
 | DNA, RNA & Protein Lab | Analyse sequences: GC%, Tm, 6-frame translation, ORFs, restriction sites, protein mass |
+
+**Study**
+
+| Tool | Description |
+| --- | --- |
+| GPA Calculator | Calculate GPA / IPK using the Indonesian SKS credit system |
 | Flashcards & Spaced Repetition | Make decks and study with SM-2 spaced repetition, quizzes and stats |
-| Electronics & Circuits Lab | Resistor colour code, Ohm's law, dividers, RC/RLC with Bode plots |
-| Projectile & Kinematics Lab | Trajectories with drag and wind, SUVAT solver, free fall and incline |
-| Electric Field & Lorentz Lab | Point-charge field lines, equipotentials, and charged particles in B and E fields |
-| Wave Tank, Interference & Optics | Wave superposition, double slit, 2D ripple tank, Snell's law and thin lens |
-| N-Body Gravity & Chaos Pendulum | Gravity sandbox with orbit presets, plus double and triple pendulum chaos |
-| Beam Shear & Bending Moment | Beam reactions, shear, moment and deflection diagrams with working |
-| Orbital Mechanics & Hohmann Transfer | Orbit period, speeds, Hohmann and bi-elliptic transfers, plane change |
+| Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
+
+**Simulation**
+
+| Tool | Description |
+| --- | --- |
+| Cellular Automata & Game of Life | Life-like 2D rules, Brian's Brain and Wolfram 1D rules with RLE import/export. |
 | Sun, Moon & Sky Calculator | Sunrise, sunset, twilight, sun path and moon phase for any place and date |
 | Epidemic SIR/SEIR & Vaccination Lab | SIR, SEIR and SEIRD curves with vaccination, lockdowns and a spatial grid |
 | Population Dynamics & Ecosystem Lab | Growth, predator-prey, competition and a grid ecosystem |
-| Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
 
-### Lifestyle
+### Finance and Business
+
+**Tax (Indonesia)**
+
+| Tool | Description |
+| --- | --- |
+| Income Tax Calculator (PPh 21) | Calculate Indonesian income tax, BPJS Kesehatan, and BPJS Ketenagakerjaan from gross salary or take-home pay |
+| VAT Calculator (PPN) | Calculate Indonesian VAT (PPN) on purchases, both inclusive and exclusive of tax |
+| Withholding Tax Calculator | Gross to net or net to gross for PPh 23, 26 and 4(2) UMKM, with draft rates. |
+
+**Loans and interest**
+
+| Tool | Description |
+| --- | --- |
+| Loan Calculator | Fixed-rate loan monthly payment, total interest, and full amortization schedule |
+| KPR Mortgage Calculator | Mortgage installments, interest and balance by month; fixed or floating rate, extra payments. |
+
+**Business**
+
+| Tool | Description |
+| --- | --- |
+| Bill Splitter | Add tip to a bill and split the total evenly between people |
+| Invoice & Receipt Editor | Itemized invoices and receipts with tax, discount, PAID stamp, A4/Letter print. |
+| Margin, Markup & Discount Calculator | Cost, price, markup, margin, discount and PPN, plus the price for a target margin. |
+| Compound Interest & Savings Goal | Future value of savings with monthly deposits, and the monthly amount needed for a goal. |
+| ROI, NPV, IRR & CAGR | NPV, IRR, CAGR and ROI from a list of cash flows, or from a start and end value. |
+| Freelance Rate & Quote Builder | Hourly rate from target income and costs, plus a quote with line items, PPN and TXT export. |
+| Break-Even & Unit Economics | Break-even units and revenue from fixed cost, price and variable cost per unit. |
+| Budget & Cashflow Planner | Monthly budget by category and a 12-month cashflow projection. Nothing is stored. |
+
+**Labour**
+
+| Tool | Description |
+| --- | --- |
+| THR & Severance Calculator | THR, pesangon, years-of-service pay and rights money for a regular layoff (PP 35/2021, PP 36/2021). |
+
+**Faith and zakat**
+
+| Tool | Description |
+| --- | --- |
+| Zakat Maal & Profesi Calculator | Zakat on wealth (maal) and monthly income (profesi): nisab 85 g gold, rate 2.5%. |
+
+### Legal and Compliance
+
+**Letters and drafting**
+
+| Tool | Description |
+| --- | --- |
+| General power of attorney | Broad power of attorney to handle general affairs on your behalf. |
+| Special power of attorney | Power of attorney limited to one matter and the acts named in it. |
+| Power of attorney to collect documents | Lets someone collect your documents from an office on your behalf. |
+| Tax power of attorney | Authorizes a representative for tax filings and payments. Check current DJP forms. |
+| Vehicle power of attorney | Authorizes someone to handle a vehicle at Samsat or a dealer. |
+| Litigation power of attorney (advocate) | Checklist for an advocate's special power in a court case, with case details. |
+| Revocation of power of attorney | Ends an earlier power of attorney and asks for documents back. |
+| First formal warning (somasi) | First demand letter for an unmet obligation or an unpaid debt. |
+| Second formal warning (somasi) | Follow-up demand after the first warning was ignored. |
+| Final formal warning (somasi) | Last demand before court action, with the next legal step stated. |
+| Right of reply to a press article | Reply to a news article that misstates your facts, under the press law. |
+| Acknowledgment of debt | Written acknowledgment of a loan, with repayment terms and a due date. |
+| Simple sale and purchase (goods) | Simple sale of movable goods. Land and buildings need a PPAT deed instead. |
+| Engagement letter (advocate, ID) | Sets scope, fee basis and terms when an advocate takes on a client. |
+| Engagement letter (English) | English engagement letter: scope, fees, advance and client duties. |
+
+**Deadlines**
+
+| Tool | Description |
+| --- | --- |
+| Legal Deadline & Court-Day Calculator | Add days or months to a date, skipping weekends and listed public holidays. |
+
+**Identity**
+
+| Tool | Description |
+| --- | --- |
+| NIK & NPWP Validator | Checks NIK and NPWP format, and reads region, birth date and gender from NIK. |
+
+**Stamps and fees**
+
+| Tool | Description |
+| --- | --- |
+| e-Meterai Threshold Helper | Tells whether a civil document needs an e-Meterai stamp, and the fee, from its value. |
+
+**Evidence**
+
+| Tool | Description |
+| --- | --- |
+| Evidence Log & Hash Register | Hash files with SHA-256 on your device and log source, date and custodian. |
+| Matter Chronology Builder | Sort dated facts with sources into a timeline, then export CSV or print it. |
+| Exhibit Stamper & Index | Stamp P-1, P-2 labels on PDFs and build one bundle with an index page |
+
+**Billing**
+
+| Tool | Description |
+| --- | --- |
+| Billable Hours & Legal Invoice | Total time entries at an hourly rate, add PPN, export invoice lines. |
+
+**Conflicts**
+
+| Tool | Description |
+| --- | --- |
+| Conflict-of-Interest Name Check | Rank a name against your party list by spelling similarity to flag possible conflicts. |
+
+**Citation**
+
+| Tool | Description |
+| --- | --- |
+| Indonesian Statute Citation Formatter | Format Indonesian regulation citations with pasal, ayat and huruf, full and short. |
+
+**Policies**
+
+| Tool | Description |
+| --- | --- |
+| Privacy Policy & Terms Generator | Draft an Indonesian privacy policy and terms skeleton under UU PDP. Not legal advice. |
+
+**Property**
+
+| Tool | Description |
+| --- | --- |
+| Property Transfer Fee Estimator | Estimate BPHTB, seller PPh final and notary fee for a property sale. |
+
+**Interest**
+
+| Tool | Description |
+| --- | --- |
+| Late Payment Interest Calculator | Work out late-payment interest from due and paid dates, simple or compound, with working shown. |
+
+**Inheritance**
+
+| Tool | Description |
+| --- | --- |
+| Faraidh & Inheritance Calculator | Sunni inheritance shares for common heirs, with awl and radd and every step shown. |
+
+**Agreements**
+
+| Tool | Description |
+| --- | --- |
+| Fixed-term employment contract (PKWT) | Fixed-term contract for a defined job under Indonesian labour law, with wage, term and termination. |
+| Permanent employment contract (PKWTT) | Open-ended employment contract with probation, wage and termination terms under Indonesian law. |
+| Property lease agreement | Lease of a property for a fixed period with rent, deposit, renewal and default terms, as a draft. |
+| Loan agreement (utang-piutang) | Simple private loan with repayment schedule, optional interest, collateral and default terms. |
+| Sale and purchase agreement | Draft sale and purchase agreement for goods: price, delivery, warranty, default, disputes. |
+| Non-disclosure agreement | Draft mutual or one-way NDA: confidential information, purpose, duration, return and remedies. |
+| Master service agreement | Draft master service agreement: scope, fees, IP ownership, confidentiality, termination. |
+| Service level agreement | Draft SLA with uptime and response targets as blanks, plus service credits. |
+
+### Marketing and Content
+
+**Social**
+
+| Tool | Description |
+| --- | --- |
+| Content Calendar & Social Planner | Plan posts by day across platforms, export to ICS or CSV. Nothing is posted. |
+| Social Caption Counter & Limits | Count characters and hashtags per platform, and see where the feed cuts the text. |
+| Link Preview Simulator | See how a link title, description and image look as chat and social cards. |
+
+**Landing and links**
+
+| Tool | Description |
+| --- | --- |
+| Link-in-Bio Page Generator | Build one self-contained HTML page with your name, bio and link buttons. |
+
+**SEO and search**
+
+| Tool | Description |
+| --- | --- |
+| Headline Analyzer & SERP Preview | Measure title width in pixels, check description length and power words in EN and ID. |
+
+**Ads**
+
+| Tool | Description |
+| --- | --- |
+| Ad Copy Limits & Variations | Check responsive search ad headlines and descriptions against limits, count slot orderings. |
+
+**Campaign maths**
+
+| Tool | Description |
+| --- | --- |
+| Marketing Metrics Calculator | CTR, CPC, CPM, CPA, ROAS, CAC, LTV, LTV:CAC and break-even ROAS, with formulas. |
+| Promo Code & Voucher Batch | Generate a batch of unique random promo codes, with prefix, and export CSV. |
+| Product Photo Studio | Centre a product photo on a plain background with padding and a ground shadow, batch to ZIP. |
+
+**Email**
+
+| Tool | Description |
+| --- | --- |
+| Email Subject & Size Checker | Check subject length, spam-trigger words in EN and ID, and Gmail clipping size. |
+
+**WhatsApp**
+
+| Tool | Description |
+| --- | --- |
+| WhatsApp Broadcast Link Sheet | Paste contacts, get one wa.me link per person with your message filled in. You send each one. |
+| WhatsApp Click-to-Chat Link & QR | Build a wa.me chat link with a prefilled message and a QR code as SVG. |
+
+### Time and Productivity
+
+**Timers**
+
+| Tool | Description |
+| --- | --- |
+| Pomodoro | Pomodoro timer and stopwatch for focused work sessions |
+| Timezone Converter | Convert times across timezones and view a live world clock |
+| Session Timer | Multi-timer stopwatch for tracking billable hours across projects |
+| Speech Timer | Estimate speaking time for scripts and presentations by word count and pace |
+
+**Planning**
+
+| Tool | Description |
+| --- | --- |
+| Date Calculator | Calculate days between dates and add/subtract business days |
+| Meeting Cost | Calculate the real cost of a meeting based on attendees and salaries |
+| Working Hours Calculator | Calculate total hours worked from start/end times with break deductions and overtime |
+| Random Picker | Draw one or more random options from a list, fair and offline |
+| Indonesian Holidays & Working Days | Indonesian public holidays and a working-day counter with ICS export. |
+
+**Notes and tasks**
+
+| Tool | Description |
+| --- | --- |
+| Scratchpad | Local notes and quick to-do list, persisted in browser storage |
+| Task Tracker | Offline Kanban board : columns, cards, labels, checklists and due dates |
+
+### Lifestyle and Indonesia
+
+**Home and health**
 
 | Tool | Description |
 | --- | --- |
@@ -262,9 +740,6 @@ Offline-first toolbox for developers, students, and office work — 210 browser 
 | Raised Bed Soil & Companion Planting Guide | Raised-bed soil volume and bags, square-foot crop counts, and companion checks. |
 | Daily Journal & Log | Private mood-tagged daily reflection entries with instant Markdown export. |
 | Recipe Scaler & Grocery Vault | Save recipes, scale kitchen fractions, and merge grocery lists. |
-| Trip & Backpacking Gear Weight Planner | Track gear weight across categories with base vs worn subtotals and a checklist. |
-| Smart Packing List & World Plug/Voltage Guide | Packing checklists by trip length and climate, plus plug, voltage and emergency guide. |
-| Schengen 90/180 Rolling & Passport Check | Check Schengen 90/180-day rolling windows across trips, plus passport validity. |
 | Grade-1 Braille, 6-Dot Cell & NATO Phonetic | Encode and decode Grade-1 Braille with a 6-dot cell and NATO phonetics. |
 | Pet Age, Daily Calories (RER/DER) & Safety | Dog and cat human age, daily kcal and kibble cups, plus chocolate toxicity estimate. |
 | Tabletop RPG Dice Roller & Odds Sim | Roll NdX+M and keep-highest expressions, with probability histograms. |
@@ -272,7 +747,21 @@ Offline-first toolbox for developers, students, and office work — 210 browser 
 | Emergency Preparedness & CR80 Wallet PDF | Size household water and kcal supplies and print CR80 emergency wallet cards. |
 | International Shoe, Clothing & Ring Converter | Convert US, UK, EU and cm shoe, top and ring sizes. Rough guide. |
 
-The tool list lives in [`src/config/tools.ts`](./src/config/tools.ts) — that file is the source of truth if this table drifts.
+**Travel**
+
+| Tool | Description |
+| --- | --- |
+| Trip & Backpacking Gear Weight Planner | Track gear weight across categories with base vs worn subtotals and a checklist. |
+| Smart Packing List & World Plug/Voltage Guide | Packing checklists by trip length and climate, plus plug, voltage and emergency guide. |
+| Schengen 90/180 Rolling & Passport Check | Check Schengen 90/180-day rolling windows across trips, plus passport validity. |
+
+**Faith and culture**
+
+| Tool | Description |
+| --- | --- |
+| Prayer Times & Qibla | Five daily prayer times and qibla bearing for any place from its coordinates. |
+| Hijri & Gregorian Converter | Convert Gregorian and Hijri (Islamic) dates with the tabular calendar. |
+| Weton & Javanese Calendar | Javanese day name, pasaran and neptu for any date. |
 
 ## Tech stack
 

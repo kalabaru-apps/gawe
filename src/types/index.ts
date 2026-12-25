@@ -1,4 +1,4 @@
-export type CategoryId = 'encoding' | 'crypto' | 'dev' | 'image' | 'office' | 'visual' | 'education' | 'lifestyle' | 'pdf' | 'docs'
+export type CategoryId = 'developer' | 'network' | 'security' | 'data' | 'text' | 'documents' | 'pdf' | 'image' | 'audio' | 'design' | 'uiux' | 'education' | 'finance' | 'legal' | 'marketing' | 'time' | 'lifestyle'
 
 export interface CategoryDefinition {
   id: CategoryId
@@ -27,6 +27,10 @@ export interface ToolDefinition {
   slug: string
   /** Search keywords beyond name/description */
   keywords: string[]
+  /** Sub-group inside the category, shown on the category page and in the sidebar */
+  shelf?: string
+  /** Alternative names people search for, in English and Indonesian */
+  aliases?: { en?: string[]; id?: string[] }
 }
 
 /** Every tool component must implement this interface */

@@ -6,6 +6,8 @@ import { Search, Star, Clock } from 'lucide-react'
 import { CATEGORIES, TOOLS, localizedCategory, localizedTool } from '@/config/tools'
 import { domainOf } from '@/config/domains'
 import { usePreferences } from '@/hooks/usePreferences'
+import { search } from '@/lib/search'
+import { buildSearchDocs } from '@/lib/search-index'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { ToolDefinition } from '@/types'
@@ -33,12 +35,10 @@ export default function HomePage() {
   const favs = prefs.favorites.map((id) => byId.get(id)).filter(Boolean) as ToolDefinition[]
   const localizedCategories = CATEGORIES.map((category) => localizedCategory(category, locale))
 
-  const term = q.trim().toLowerCase()
+  const term = q.trim()
+  const docs = useMemo(() => buildSearchDocs(locale, prefs.favorites, prefs.recentTools), [locale, prefs.favorites, prefs.recentTools])
   const results = term
-    ? TOOLS.filter((tool) => {
-        const localized = localizedTool(tool, locale)
-        return `${localized.name} ${localized.description} ${tool.name} ${tool.description} ${tool.keywords.join(' ')}`.toLowerCase().includes(term)
-      })
+    ? search(term, docs, 60).map((h) => byId.get(h.id)).filter(Boolean) as ToolDefinition[]
     : []
 
   return (

@@ -7,15 +7,22 @@ const W = 1200
 const H = 630
 
 const ACCENTS: Record<string, string> = {
-  encoding: '#6366f1',
-  crypto:   '#f59e0b',
-  dev:      '#10b981',
-  image:    '#f43f5e',
-  pdf:      '#06b6d4',
-  docs:     '#d946ef',
-  office:   '#0ea5e9',
-  visual:   '#8b5cf6',
+  developer: '#10b981',
+  network: '#3b82f6',
+  security: '#f59e0b',
+  data: '#22c55e',
+  text: '#64748b',
+  documents: '#d946ef',
+  pdf: '#06b6d4',
+  image: '#f43f5e',
+  audio: '#f97316',
+  design: '#8b5cf6',
+  uiux: '#a855f7',
   education: '#14b8a6',
+  finance: '#eab308',
+  legal: '#ef4444',
+  marketing: '#0ea5e9',
+  time: '#78716c',
   lifestyle: '#84cc16',
 }
 

@@ -3,16 +3,23 @@ import type { CategoryId } from '@/types'
 export type Domain = 'workbench' | 'paper' | 'studio' | 'stage' | 'instrument'
 
 const BY_CATEGORY: Record<CategoryId, Domain> = {
-  dev: 'workbench',
-  encoding: 'workbench',
-  crypto: 'workbench',
-  office: 'paper',
-  education: 'paper',
-  lifestyle: 'paper',
-  image: 'studio',
+  developer: 'workbench',
+  network: 'workbench',
+  security: 'workbench',
+  data: 'workbench',
+  text: 'paper',
+  documents: 'paper',
   pdf: 'studio',
-  docs: 'paper',
-  visual: 'stage',
+  image: 'studio',
+  audio: 'studio',
+  design: 'stage',
+  uiux: 'stage',
+  education: 'paper',
+  finance: 'paper',
+  legal: 'paper',
+  marketing: 'paper',
+  time: 'instrument',
+  lifestyle: 'paper',
 }
 
 /** Tools whose job differs from their category's. Hybrids nest <Region domain=...> inside this base. */

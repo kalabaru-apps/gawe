@@ -1,0 +1,79 @@
+import { CATEGORIES, TOOLS, localizedCategory } from '@/config/tools'
+import { categoryName, toolName, toolDescription } from '@/lib/i18n/catalog'
+import type { Locale } from '@/lib/i18n/catalog'
+import type { SearchDoc } from '@/lib/search'
+
+/**
+ * Indonesian search terms for tools that Indonesian users look for by a different name.
+ * Extend this as tools are added; new tools should carry `aliases` in the catalog instead.
+ */
+export const ID_ALIASES: Record<string, string[]> = {
+  'income-tax-calculator': ['pajak penghasilan', 'pph 21', 'pajak gaji', 'gaji bersih'],
+  'ppn-calculator': ['pajak', 'ppn', 'pajak pertambahan nilai', 'pajak'],
+  'invoice': ['faktur', 'kwitansi', 'tagihan'],
+  'loan-calculator': ['kredit', 'cicilan', 'kpr', 'pinjaman', 'bunga'],
+  'bill-splitter': ['patungan', 'bagi tagihan', 'bagi bill'],
+  'pomodoro': ['timer fokus', 'stopwatch', 'belajar'],
+  'csv-editor': ['excel', 'spreadsheet', 'tabel'],
+  'json-formatter': ['format json', 'rapikan json'],
+  'timestamp-converter': ['unix time', 'epoch', 'waktu unix'],
+  'date-calculator': ['selisih tanggal', 'hari kerja'],
+  'hours-calculator': ['jam kerja', 'lembur', 'overtime'],
+  'text-cleaner': ['bersihkan teks', 'rapikan teks'],
+  'word-counter': ['hitung kata', 'jumlah kata'],
+  'task-tracker': ['todo', 'daftar tugas', 'kanban'],
+  'citations': ['sitasi', 'daftar pustaka', 'referensi'],
+  'resume': ['cv', 'daftar riwayat hidup', 'lamaran'],
+  'coverletter': ['surat lamaran', 'lamaran kerja'],
+  'mailmerge': ['surat massal', 'mail merge'],
+  'hash-generator': ['sha256', 'checksum', 'kode hash'],
+  'password-generator': ['kata sandi', 'password acak'],
+  'qr-code': ['kode qr', 'qrcode'],
+  'image-resize': ['ubah ukuran foto', 'kecilkan gambar'],
+  'imgtargetkb': ['kompres foto', 'kecilkan ukuran', 'compress kb'],
+  'idphoto': ['pas foto', 'foto ktp', 'foto formal'],
+  'pdf-compress': ['kompres pdf', 'kecilkan pdf'],
+  'pdf-sign': ['tanda tangan pdf', 'ttd pdf'],
+  'ktp-mock-generator': ['ktp palsu', 'data ktp dummy', 'nik dummy'],
+  'lorem-ipsum': ['teks dummy', 'placeholder'],
+  'scratchpad': ['catatan', 'memo'],
+  'random-picker': ['undian', 'acak nama'],
+  'meeting-cost': ['biaya rapat'],
+  'session-timer': ['timer klien', 'jam billable'],
+  'bodycalc': ['bmi', 'tdee', 'kalori', 'berat badan'],
+  'mealmacro': ['makro', 'belanja', 'diet'],
+  'solar': ['panel surya', 'tenaga surya'],
+  'kwhcalc': ['listrik', 'tagihan listrik', 'token pln'],
+  'prepcard': ['kartu darurat', 'siaga bencana'],
+}
+
+const CATEGORY_TERMS: Record<string, string[]> = {
+  finance: ['keuangan', 'pajak', 'bisnis'],
+  time: ['waktu', 'jadwal'],
+  lifestyle: ['gaya hidup', 'rumah', 'kesehatan'],
+  legal: ['hukum', 'surat', 'kontrak', 'surat kuasa', 'somasi'],
+  marketing: ['pemasaran', 'iklan', 'sosial media', 'promosi'],
+}
+
+/** Build search documents for every tool in the current locale, with favourites and recents as boosts. */
+export function buildSearchDocs(locale: Locale, favorites: string[], recents: string[]): SearchDoc[] {
+  const recentRank = new Map(recents.map((id, i) => [id, i]))
+  return TOOLS.map((tool) => {
+    const category = localizedCategory(CATEGORIES.find((c) => c.id === tool.category)!, locale)
+    const en = toolName(tool, 'en'), id = toolName(tool, 'id')
+    const names = [toolName(tool, locale), en, id, tool.name].filter((v, i, a) => v && a.indexOf(v) === i)
+    const shelf = tool.shelf ? [tool.shelf] : []
+    const boost =
+      (favorites.includes(tool.id) ? 20 : 0) +
+      (recentRank.has(tool.id) ? Math.max(4, 14 - (recentRank.get(tool.id) ?? 0)) : 0)
+    return {
+      id: tool.id,
+      names,
+      aliases: [...(tool.aliases?.en ?? []), ...(tool.aliases?.id ?? []), ...(ID_ALIASES[tool.id] ?? [])],
+      keywords: tool.keywords,
+      description: toolDescription(tool, locale) + ' ' + tool.description,
+      groups: [category.label, categoryName(tool.category, 'en'), categoryName(tool.category, 'id'), ...shelf, ...(CATEGORY_TERMS[tool.category] ?? [])],
+      boost,
+    }
+  })
+}

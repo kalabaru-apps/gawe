@@ -6,7 +6,7 @@
  * Live calculate on input change, local size controls, bracket styling via CSS.
  */
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import type { ToolProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
@@ -126,8 +126,6 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
   const [matrixB, setMatrixB] = useState<Matrix>(() => makeMatrix(bRows, bCols))
   const [resultMatrix, setResultMatrix] = useState<Matrix | null>(null)
   const [resultScalar, setResultScalar] = useState<number | null>(null)
-  const [singular, setSingular] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   const isSameSize = SAME_SIZE_OPS.includes(operation)
   const isSquareOp = SQUARE_OPS.includes(operation)
@@ -136,8 +134,6 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
   const clearResult = useCallback(() => {
     setResultMatrix(null)
     setResultScalar(null)
-    setSingular(false)
-    setError(null)
   }, [])
 
   // Size handlers
@@ -226,8 +222,7 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
 
   // Live calculation
   const compute = useMemo(() => {
-    setError(null)
-    setSingular(false)
+    let singular = false
 
     let resMatrix: Matrix | null = null
     let resScalar: number | null = null
@@ -272,7 +267,7 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
         }
         const inv = inverse(matrixA)
         if (inv === null) {
-          setSingular(true)
+          singular = true
         } else {
           resMatrix = inv
         }
@@ -280,14 +275,14 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
       }
     }
 
-    return { resMatrix, resScalar, err }
+    return { resMatrix, resScalar, err, singular }
   }, [operation, matrixA, matrixB, aRows, aCols, bRows, bCols])
 
-  const { resMatrix, resScalar, err } = compute
+  const { resMatrix, resScalar, err, singular } = compute
 
-  // Fire analytics + onOutput when result changes
-  const prevResultRef = useState<{ matrix: Matrix | null; scalar: number | null }>({ matrix: null, scalar: null })[0]
-  if ((prevResultRef.matrix !== resMatrix || prevResultRef.scalar !== resScalar) && (resMatrix || resScalar !== null)) {
+  // Report the result to the host only when it changes, never during render.
+  useEffect(() => {
+    if (!resMatrix && resScalar === null) return
     analytics.buttonClick('matrix-calculator', 'calculate')
     onOutput(
       {
@@ -304,7 +299,9 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
         determinant: operation === 'determinant' ? resScalar : null,
       }
     )
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resMatrix, resScalar])
+
 
   const resultRows = operation === 'transpose' ? aCols : aRows
   const resultCols = operation === 'transpose' ? aRows : operation === 'multiply' ? bCols : aCols
