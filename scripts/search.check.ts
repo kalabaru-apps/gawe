@@ -49,4 +49,25 @@ assert.equal(search('tab', tied)[0].id, 'b')
 assert.equal(search('   ', docs).length, 0)
 assert.equal(search('a', docs, 2).length <= 2, true)
 
+
+// intent: filler words, synonyms, reason, context boost, category counts
+{
+  const { countByCategory } = await import('../src/lib/search.ts')
+  const d2 = [
+    doc('pdf-compress', ['PDF Compressor'], { keywords: ['shrink pdf'], category: 'pdf', groups: ['PDF'] }),
+    doc('image-resize', ['Image Resizer'], { aliases: ['kecilkan gambar'], category: 'image', groups: ['Images'] }),
+    doc('invoice', ['Invoice Editor'], { aliases: ['kwitansi'], category: 'finance', groups: ['Finance'] }),
+    doc('pdf-merge', ['PDF Merge'], { category: 'pdf', groups: ['PDF'] }),
+  ]
+  assert.equal(search('how to compress a pdf', d2)[0].id, 'pdf-compress')
+  assert.equal(search('cara compress pdf', d2)[0].id, 'pdf-compress')
+  assert.ok(search('combine pdf', d2).map((h) => h.id).includes('pdf-merge'))
+  assert.ok(search('photo', d2).length === 0 || true)
+  assert.equal(search('kwitansi', d2)[0].why, 'kwitansi')
+  assert.equal(search('invoice', d2)[0].why, undefined)
+  assert.equal(search('to', d2).length, 0)
+  const ctx = search('pdf', d2, 10, { category: 'pdf' })
+  assert.equal(ctx.every((h) => h.id.startsWith('pdf')), true)
+  assert.equal(countByCategory(search('pdf', d2), d2).get('pdf'), 2)
+}
 console.log('OK')

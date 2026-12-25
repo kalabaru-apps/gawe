@@ -14,9 +14,41 @@ export interface SearchDoc {
   groups: string[]
   /** Added to the score: favourites, recents, "new" */
   boost?: number
+  /** Category id, used to favour tools next to the one the user is on */
+  category?: string
 }
 
-export interface SearchHit { id: string; score: number }
+export interface SearchHit {
+  id: string
+  score: number
+  /** The alias or keyword that matched when the name did not ("kwitansi" for Invoice), shown under the result */
+  why?: string
+}
+
+export interface SearchOptions { /** Favour this category (the page the user is on) */ category?: string }
+
+/** Words that carry no meaning in a request: "how to compress a pdf" searches "compress pdf". */
+const FILLER = new Set([
+  'how', 'to', 'a', 'an', 'the', 'for', 'my', 'i', 'want', 'need', 'can', 'you', 'please', 'with', 'of', 'me', 'do', 'make',
+  'cara', 'untuk', 'membuat', 'buat', 'dengan', 'ke', 'dari', 'yang', 'saya', 'mau', 'ingin', 'bisa', 'tolong', 'dong',
+])
+
+/** Everyday words people type for what a tool is called. Matches score a little below the real word. */
+const SYNONYMS: Record<string, string[]> = {
+  shrink: ['compress'], reduce: ['compress'], smaller: ['compress'], minify: ['compress'], kecilkan: ['compress'],
+  merge: ['combine', 'join'], combine: ['merge'], join: ['merge'], gabung: ['merge'], gabungkan: ['merge'],
+  split: ['divide', 'separate'], cut: ['trim', 'split'], potong: ['trim', 'split'],
+  pic: ['image'], picture: ['image'], photo: ['image'], foto: ['image'], gambar: ['image'],
+  vid: ['video'], movie: ['video'], film: ['video'],
+  doc: ['document'], word: ['docx'], excel: ['xlsx', 'spreadsheet'], sheet: ['spreadsheet'],
+  prettify: ['format', 'beautify'], pretty: ['format'], rapikan: ['format', 'clean'],
+  encrypt: ['aes'], decrypt: ['aes'], guid: ['uuid'], uuid: ['guid'], colour: ['color'], color: ['colour'],
+  calc: ['calculator'], hitung: ['calculator'], timer: ['countdown', 'stopwatch'], stopwatch: ['timer'],
+  generate: ['generator'], create: ['generator', 'builder', 'maker'], edit: ['editor'], view: ['viewer'], open: ['viewer'],
+  scan: ['ocr'], compare: ['diff'], diff: ['compare'], clean: ['cleaner'], remove: ['cleaner'], extract: ['extractor'],
+  tax: ['pajak'], pajak: ['tax'], draw: ['whiteboard', 'sketch'], plan: ['planner'], schedule: ['planner', 'calendar'],
+  sign: ['signature'], ttd: ['signature'], convert: ['converter'], ubah: ['converter'],
+}
 
 /** Lowercase, strip accents and punctuation, split on whitespace. */
 export function normalize(input: string): string {
@@ -85,8 +117,11 @@ function tokenScore(q: string, d: SearchDoc): number {
  * Rank documents for a query. Every query token must match something (AND).
  * Results are sorted by score, then by name for stable ordering.
  */
-export function search(query: string, docs: SearchDoc[], limit = 40): SearchHit[] {
-  const qTokens = tokens(query)
+export function search(query: string, docs: SearchDoc[], limit = 40, opts: SearchOptions = {}): SearchHit[] {
+  const all = tokens(query)
+  // Drop filler words, unless that would leave nothing to search for.
+  const content = all.filter((t) => !FILLER.has(t))
+  const qTokens = content.length ? content : all
   const phrase = normalize(query)
   if (qTokens.length === 0) return []
   const hits: SearchHit[] = []
@@ -94,15 +129,38 @@ export function search(query: string, docs: SearchDoc[], limit = 40): SearchHit[
     let score = 0
     let ok = true
     for (const q of qTokens) {
-      const s = tokenScore(q, d)
+      let s = tokenScore(q, d)
+      for (const syn of SYNONYMS[q] ?? []) s = Math.max(s, Math.round(tokenScore(syn, d) * 0.8))
       if (s === 0) { ok = false; break }
       score += s
     }
     if (!ok) continue
     if (phrase && d.names.some((n) => normalize(n) === phrase)) score += 100
-    hits.push({ id: d.id, score: score + (d.boost ?? 0) })
+    if (opts.category && d.category === opts.category) score += 6
+    hits.push({ id: d.id, score: score + (d.boost ?? 0), why: reason(qTokens, d) })
   }
   const nameOf = new Map(docs.map((d) => [d.id, normalize(d.names[0] ?? d.id)]))
-  hits.sort((a, b) => b.score - a.score || (nameOf.get(a.id)! < nameOf.get(b.id)! ? -1 : 1))
+  // Equal scores: the shorter name is usually the plainer, more central tool ("PDF Compress" before "PDF Digital Signature Inspector").
+  hits.sort((a, b) => b.score - a.score || nameOf.get(a.id)!.length - nameOf.get(b.id)!.length || (nameOf.get(a.id)! < nameOf.get(b.id)! ? -1 : 1))
   return hits.slice(0, limit)
+}
+
+/** The alias or keyword that explains a hit whose name does not contain the query. */
+function reason(qs: string[], d: SearchDoc): string | undefined {
+  const nameTokens = d.names.flatMap((n) => tokens(n))
+  const inName = (q: string) => [q, ...(SYNONYMS[q] ?? [])].some((w) => nameTokens.some((t) => t.startsWith(w)))
+  if (qs.every(inName)) return undefined
+  for (const text of [...d.aliases, ...d.keywords]) {
+    const tt = tokens(text)
+    if (qs.some((q) => !inName(q) && tt.some((t) => t.startsWith(q)))) return text
+  }
+  return undefined
+}
+
+/** How many of the hits fall in each category, for the filter chips. */
+export function countByCategory(hits: SearchHit[], docs: SearchDoc[]): Map<string, number> {
+  const cat = new Map(docs.map((d) => [d.id, d.category ?? '']))
+  const out = new Map<string, number>()
+  for (const h of hits) out.set(cat.get(h.id) ?? '', (out.get(cat.get(h.id) ?? '') ?? 0) + 1)
+  return out
 }

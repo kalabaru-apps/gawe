@@ -96,6 +96,7 @@ export function buildSearchDocs(locale: Locale, favorites: string[], recents: st
       description: toolDescription(tool, locale) + ' ' + tool.description,
       groups: [category.label, categoryName(tool.category, 'en'), categoryName(tool.category, 'id'), ...shelf, ...(CATEGORY_TERMS[tool.category] ?? [])],
       boost,
+      category: tool.category,
     }
   })
 }
