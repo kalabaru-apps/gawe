@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 388 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 447 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 
 ## Tools
 
-388 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+447 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Developer
 
@@ -38,6 +38,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | HTML & SVG to React JSX or Vue | Convert HTML or SVG markup to React JSX or a Vue template. Event handlers are removed and listed. |
 | i18n Key Editor & ICU MessageFormat | Compare JSON locale files, find missing keys, check ICU plural and select syntax, export locales. |
 | SQL DDL to ER, Mermaid & TypeScript | Turn CREATE TABLE statements into a Mermaid ER diagram, TypeScript types and foreign keys. |
+| Source Map & Stack Trace Unminifier | Map minified stack frames and line:column back to original source with a .map file. |
+| CSS to Tailwind Converter | Convert CSS rules to Tailwind v4 utility classes; unmapped styles become [prop:value]. |
 
 **DevOps and config**
 
@@ -49,6 +51,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Docker Run ↔ Compose & Dockerfile Linter | Convert docker run to compose YAML and back, and lint a Dockerfile for common problems. |
 | Env File Inspector & Secret Masker | Find duplicate and empty .env keys, mask secrets, export a masked copy and diff two files. |
 | Nginx & Caddy Config Generator | Builds an nginx server block and Caddyfile: HTTPS, redirect, proxy or static root, headers. |
+| Kubernetes YAML Builder & Validator | Build Deployment, Service, Ingress and more as YAML, and lint pasted manifests. |
 
 **API and HTTP**
 
@@ -59,6 +62,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | API Tester | Test HTTP endpoints and webhooks locally — method, headers, body, response viewer |
 | OpenAPI Inspector & TypeScript Types | Read an OpenAPI 3 spec, list operations, flag common problems, and write TypeScript schema types. |
 | HAR Waterfall & Audit | Waterfall, timings and audit flags for a HAR file. Runs in your browser only. |
+| GraphQL Formatter & Query Builder | Format, minify and check GraphQL, and build a query from a pasted schema. |
+| LLM Token Counter & Cost Estimator | Estimate tokens, context fit and API cost for a prompt. |
 
 **Git and build**
 
@@ -66,6 +71,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | --- | --- |
 | Git Conflict & 3-Way Merge Resolver | Resolve conflict hunks one by one, or run a 3-way merge of base, ours and theirs. |
 | .gitignore & LICENSE Generator | Build a .gitignore for common stacks and write an MIT or Apache-2.0 LICENSE file. |
+| Conventional Commits Linter & Changelog | Lint commit messages, compose one, and make a changelog with a semver bump. |
+| package.json & Dependency Auditor | Audit package.json for loose ranges, risky scripts and gaps, and test semver ranges. |
 
 **Cheat sheets**
 
@@ -80,8 +87,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 
 | Tool | Description |
 | --- | --- |
-| QR Code | Generate QR codes and read them via camera or image upload |
-| Styled QR Art Designer | Restyle QR codes with shapes, gradients and a centre badge, export SVG or PNG |
+| QR Code Studio | Generate, style and scan QR codes: shapes, gradients, centre badge, SVG and PNG export. |
 | Device Link: send files to your devices | Send text and files straight between two of your devices, end-to-end encrypted. No servers. |
 
 **URLs and HTTP**
@@ -98,6 +104,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | User-Agent & Device Inspector | Parse a User-Agent string into browser, engine, OS and device, and read your browser client hints. |
 | Redirect Chain Tracer | Lists each redirect hop from pasted headers: loops, HTTP to HTTPS steps, hop count. Never fetches. |
 | Rate-Limit Headers & Backoff Planner | Reads Retry-After and X-RateLimit headers, shows when to retry, and plans jittered backoff. |
+| OAuth 2.0 & PKCE URL Lab | Make PKCE values, build an authorize URL, read a callback and draft the token request. |
 
 **SEO and social meta**
 
@@ -125,6 +132,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | MTU & Tunnel Overhead Calculator | Inner MTU and TCP MSS after WireGuard, VXLAN, GRE, PPPoE or IPsec headers, with working. |
 | Port & Service Reference | Searchable list of well-known ports: service names and what they are usually used for. |
 | PCAP Packet Summary | Summarises a classic .pcap capture: packet count, time span, protocols and top flows. |
+| Bandwidth & Download-Time Calculator | Estimate transfer time, needed speed or data that fits, with bits and bytes kept apart. |
+| SLA Uptime & Error-Budget Calculator | Turn uptime percent into downtime, combine components and track an error budget. |
 
 ### Security and Crypto
 
@@ -138,6 +147,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Duplicate File Finder | Find byte-identical files by size, then SHA-256 hash. Reports only, never deletes anything. |
 | File Checksum Verifier | Hash a file (SHA-1 to SHA-512) in your browser and compare it with a published checksum. |
 | HMAC & Webhook Signature Verifier | Compute HMAC-SHA-256 or SHA-512 and verify webhook signatures in the browser. |
+| Luhn, IBAN & ID Checksum Validator | Check Luhn, IBAN, ISBN, EAN, VIN and more with working shown, and add check digits. |
 
 **Passwords and vault**
 
@@ -170,6 +180,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | JWK & PEM Key Converter | Convert RSA or EC keys between JWK (JSON) and PEM, public or private. |
 | SSH Fingerprint & known_hosts Inspector | Read an OpenSSH public key's type and SHA256 fingerprint, and list known_hosts entries. |
 | Certificate Chain Checker | Checks a PEM certificate bundle: expiry, CA flag, SHA-256, chain order and missing root. |
+| CSR Generator & Self-Signed Certificate | Make a key pair, CSR and self-signed certificate in your browser. Nothing is uploaded. |
 
 ### Data and Spreadsheets
 
@@ -217,20 +228,33 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Pastebin | Local pastebin : save and retrieve text snippets by name |
 | Text Cleaner | Fix broken text from PDFs and emails: title case, clean spacing, remove junk characters |
 | Terbilang & Number to Words | Write whole numbers and rupiah in Indonesian words, plus English. |
+| Multi-Rule Find & Replace | Run an ordered list of find and replace rules, with regex, groups and a change preview. |
+| Typography Fixer | Fix curly quotes, dashes, ellipses, spaces and hidden characters in text. |
+| Transcript & Subtitle Text Cleaner | Turn SRT, VTT and Zoom transcripts into clean paragraphs without timestamps. |
+| Text Chunker for RAG | Split text into overlapping chunks by tokens, words or characters with heading paths. |
+| Text to Speech Reader | Read text aloud with browser voices, adjustable speed and sentence highlight. |
+| List Set Operations | Union, intersection and differences of two lists, with duplicates. |
+| Fancy Unicode Text & Emoji Picker | Stylish Unicode text in 20+ styles, plus symbol and emoji picker. |
+| Prompt Template & Batch Expander | Fill a prompt template from CSV or JSON rows, one prompt per row. |
 
 **Markdown and HTML**
 
 | Tool | Description |
 | --- | --- |
-| Markdown ↔ HTML | Convert Markdown to HTML and back with live preview |
-| Markdown Editor | Offline markdown editor : open, edit, and save .md files from your local disk |
+| Markdown Studio | Edit Markdown with live preview, open and save .md files, and convert Markdown to HTML and back. |
 | Markdown, ASCII, HTML & LaTeX Table Studio | Spreadsheet-style table editor that exports Markdown, ASCII box, HTML, LaTeX and CSV. |
+| Markdown TOC & Heading Auditor | Build a table of contents and audit headings, anchors and links in Markdown. |
+| Rich Text & HTML to Markdown | Paste from Word, Docs or the web and get clean Markdown. |
 
 **Analyse**
 
 | Tool | Description |
 | --- | --- |
 | Word Counter | Count words, characters, sentences, and estimate reading time |
+| Readability & Tone Auditor | Score reading ease, find long sentences, passive hints, filler words and tone. |
+| Word Frequency & Keyword Density | Count top words and phrases, and check keyword density with stopword filters. |
+| Text Extractor | Pull emails, links, phones, dates, amounts, tags and IPs out of any text. |
+| Text Similarity & Overlap Checker | Compare two texts: Jaccard, cosine, shared passages and a similarity verdict. |
 
 ### Documents and Office
 
@@ -242,6 +266,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | ATS Resume vs Job Description Matcher | Score resume keyword coverage, missing JD skills, section hygiene and measurable results. |
 | Cover Letter Builder & PDF Exporter | Draft cover letters in three tones and layouts with word count; print or save as PDF. |
 | Letter Builder | Write any letter like in a word processor: pick a template, edit each paragraph, export DOCX or PDF. |
+| Letterhead & Stationery Designer | Design a letterhead with logo, preview on paper, export PDF or a letter under it. |
 
 **Forms and labels**
 
@@ -253,6 +278,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | ICS Calendar to Printable Planner | Turn .ics files into printable monthly wall calendars and weekly agendas. |
 | Label and Envelope Printer | Address labels or DL envelopes from a CSV list. PDF at real size, with test page. |
 | Printable Form Designer | Build a blank A4 form: lines, boxes, checkboxes, dates, signature. Export PDF. |
+| SOP & Checklist Studio | Build an SOP with numbered steps, run it as a checklist, export PDF, Markdown or JSON. |
 
 **Email and eBook**
 
@@ -296,6 +322,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | PDF Table Extractor to CSV | Finds tables in a text PDF and exports rows to CSV or XLSX, page by page. Stays on your device. |
 | Bank Statement & Invoice PDF to CSV | Turns statement lines into date, debit, credit and balance, flagging rows that do not reconcile. |
 | PDF Unlock & Repair | Open a password-protected PDF, or rebuild an encrypted or damaged one as page images |
+| PDF Grayscale & Ink Saver | Turn a PDF gray or black and white to save ink. Pages become images. |
 
 **Edit pages**
 
@@ -304,6 +331,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | PDF Formatting | Split, merge, and rotate PDF pages — fully offline |
 | PDF Page Organizer | Reorder, rotate, duplicate or delete PDF pages visually, then save a new PDF. |
 | PDF N-Up & Booklet Printing | Print 2, 4, 6 or 9 pages per sheet, or build a fold-in-half booklet. |
+| PDF Margin Crop & Page Trimmer | Trim PDF margins by dragging edges or auto-detect white space, per page or range. |
+| PDF Poster Tiler & Page Resizer | Print a big poster on small sheets, or scale all PDF pages to another paper size. |
 
 **Sign and secure**
 
@@ -356,6 +385,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Image Colour Picker & Palette | Pick exact pixel colours from a photo and extract a 5 to 12 colour palette |
 | Long Screenshot Stitcher | Stack screenshots top to bottom and remove the repeated overlap between them |
 | GIF Maker & Optimizer | Combine images into a looping GIF with per-frame delay and a 256-colour palette. |
+| Image to ASCII Art | Turn a picture into text characters with adjustable width and character sets. |
 
 **Privacy and IDs**
 
@@ -366,6 +396,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Photo Privacy Blur & Pixelate | Redact faces, plates, or text by drawing pixelate or black boxes over a photo |
 | Signature Pad & Stamp | Draw a signature with mouse, touch or pen. Export transparent PNG at 1x or 2x, plus a text stamp. |
 | ID Copy Sheet with Watermark | Up to 4 ID photos on A4 at real size, with a purpose watermark. Export PDF or PNG. |
+| AI Metadata & C2PA Remover | Inspect and strip EXIF, XMP, C2PA and AI prompt data from images. |
+| Image Steganography Lab | Hide a text or small file inside a PNG with optional password encryption. |
 
 **Social and web**
 
@@ -375,6 +407,10 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Favicon & App Icon Pack | Make favicon.ico, PNGs, manifest and HTML tags from one image, as a ZIP. |
 | Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
 | Social Image Resizer with Safe Zones | Resize images to social post, story and card sizes with a safe-zone guide. Exports PNG, JPEG or ZIP. |
+| Meme & Caption Generator | Add top and bottom captions, a caption bar or text boxes to any image. |
+| CSS Sprite Sheet Packer | Pack many small images into one sheet with CSS and a JSON atlas. |
+| Camera EXIF Frame & Polaroid Maker | Frame a photo with its camera settings under it, or as a Polaroid. |
+| YouTube Thumbnail Maker | Design a 1280x720 thumbnail with big text, stickers and a small-size check. |
 
 ### Audio and Video
 
@@ -396,6 +432,11 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Video to Audio Extractor | Pull the audio track out of a video as MP3, WAV, M4A or Opus. |
 | Audio Converter | Convert between MP3, WAV, OGG, M4A and FLAC with bitrate and sample rate options. |
 | Audio Trimmer & WAV Cutter | Cut part of an audio file on a waveform, add fades, save as WAV. |
+| Audio Merger & Loudness Meter | Join audio files with gaps or crossfades, measure LUFS, level to a target, export WAV. |
+| Audio Pitch & Speed Changer | Change speed without pitch, pitch without speed, or both. Uses an in-browser engine. |
+| Silence Remover & Detector | Find silent gaps in a recording, cut or shorten them, list them as CSV, export WAV. |
+| Metronome & Tuner | Metronome with tap tempo and time signatures, plus a mic tuner for guitar, ukulele, bass and violin. |
+| Ambient Focus Mixer | Mix rain, wind, waves and noise for focus or sleep. Made live, no downloads. |
 
 **Record**
 
@@ -404,6 +445,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Screen & Tab Recorder | Record your screen, window or browser tab (with mic) and save as WebM. |
 | Voice Recorder | Record from your microphone with a level meter; save as WebM or WAV. |
 | Teleprompter | Scroll your script at a steady words-per-minute pace, with mirror and fullscreen. |
+| Webcam Recorder & Snapshot | Record video or audio from your camera and mic, take snapshots. Stays in your browser. |
 
 **Subtitles**
 
@@ -558,6 +600,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Fractal Explorer: Mandelbrot, Julia & Newton | Explore Mandelbrot, Julia, Burning Ship, Tricorn and Newton fractals on the GPU |
 | Strange Attractors & Chaos | Orbit 3D chaotic systems like Lorenz and Rossler and see sensitive dependence |
 | Geometry & Vector Lab | Shapes, solids, triangles, vectors, coordinate geometry and the unit circle |
+| LaTeX & Math Editor | Type LaTeX math, preview it live with KaTeX, copy as LaTeX, MathML or HTML. |
 
 **Statistics**
 
@@ -592,6 +635,10 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | GPA Calculator | Calculate GPA / IPK using the Indonesian SKS credit system |
 | Flashcards & Spaced Repetition | Make decks and study with SM-2 spaced repetition, quizzes and stats |
 | Citation & BibTeX Manager | Add references from a DOI, ISBN, URL or arXiv ID and format them in APA, MLA, Chicago, IEEE and BibTeX. |
+| Quiz Builder & Runner | Build quizzes, take them with scoring, export JSON or an offline HTML quiz. |
+| Exam & Study Planner | Build a day-by-day study schedule from exam dates, free hours and weak subjects. |
+| Mind Map Canvas | Draw, drag, colour and export mind maps with an outline editor; saved in your browser. |
+| Typing Trainer | Practise typing in English or Indonesian with live WPM, accuracy and problem-key stats. |
 
 **Simulation**
 
@@ -601,6 +648,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Sun, Moon & Sky Calculator | Sunrise, sunset, twilight, sun path and moon phase for any place and date |
 | Epidemic SIR/SEIR & Vaccination Lab | SIR, SEIR and SEIRD curves with vaccination, lockdowns and a spatial grid |
 | Population Dynamics & Ecosystem Lab | Growth, predator-prey, competition and a grid ecosystem |
+| Algorithm Visualizer | Step through sorting, searching and graph algorithms with pseudocode and counters. |
 
 ### Finance and Business
 
@@ -631,6 +679,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Freelance Rate & Quote Builder | Hourly rate from target income and costs, plus a quote with line items, PPN and TXT export. |
 | Break-Even & Unit Economics | Break-even units and revenue from fixed cost, price and variable cost per unit. |
 | Budget & Cashflow Planner | Monthly budget by category and a 12-month cashflow projection. Nothing is stored. |
+| Depreciation Schedule | Year-by-year depreciation with straight-line, declining, SYD and units methods. |
 
 **Labour**
 
@@ -736,6 +785,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Content Calendar & Social Planner | Plan posts by day across platforms, export to ICS or CSV. Nothing is posted. |
 | Social Caption Counter & Limits | Count characters and hashtags per platform, and see where the feed cuts the text. |
 | Link Preview Simulator | See how a link title, description and image look as chat and social cards. |
+| Hashtag Set Manager | Save named hashtag sets, validate, combine and copy them ready to post. |
 
 **Landing and links**
 
@@ -748,6 +798,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Tool | Description |
 | --- | --- |
 | Headline Analyzer & SERP Preview | Measure title width in pixels, check description length and power words in EN and ID. |
+| hreflang & Canonical Tag Builder | Build hreflang tags for HTML, headers and sitemaps, plus a canonical tag and lint. |
+| Keyword Clusterer | Group a keyword list into topic clusters and guess the search intent of each. |
 
 **Ads**
 
@@ -762,6 +814,8 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Marketing Metrics Calculator | CTR, CPC, CPM, CPA, ROAS, CAC, LTV, LTV:CAC and break-even ROAS, with formulas. |
 | Promo Code & Voucher Batch | Generate a batch of unique random promo codes, with prefix, and export CSV. |
 | Product Photo Studio | Centre a product photo on a plain background with padding and a ground shadow, batch to ZIP. |
+| Influencer Engagement & Rate Calculator | Compare creators by engagement rate, cost per engagement, rate card and ROI. |
+| Campaign Brief Builder | Fill a guided form and export a one-page campaign brief as PDF, Markdown or text. |
 
 **Email**
 
@@ -786,6 +840,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Timezone Converter | Convert times across timezones and view a live world clock |
 | Session Timer | Multi-timer stopwatch for tracking billable hours across projects |
 | Speech Timer | Estimate speaking time for scripts and presentations by word count and pace |
+| Multi-Event Countdown | Count down to many dates at once, with yearly repeats and business days |
 
 **Planning**
 
@@ -796,6 +851,11 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Working Hours Calculator | Calculate total hours worked from start/end times with break deductions and overtime |
 | Random Picker | Draw one or more random options from a list, fair and offline |
 | Indonesian Holidays & Working Days | Indonesian public holidays and a working-day counter with ICS export. |
+| Eisenhower Matrix | Sort tasks by importance and urgency into four quadrants, with drag or buttons |
+| OKR Tracker | Track objectives, key results, check-ins, scores and confidence per quarter |
+| Daily Time-Block Planner | Plan your day in draggable time blocks, spot overlaps, export ICS or PNG |
+| Decision Matrix | Score options against weighted criteria and test if the winner survives weight changes |
+| Shift Schedule Planner | Build a staff shift grid and check rest hours, long runs and coverage |
 
 **Notes and tasks**
 
@@ -811,8 +871,7 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 | Tool | Description |
 | --- | --- |
 | HIIT Timer, Hydration & Pace | Interval workout timer, water tracker, and running pace math. |
-| Macro TDEE Planner & Grocery List | Compute daily TDEE calories, tune protein/carb/fat % and bundle a shopping checklist. |
-| TDEE, Macro Split, BMI & Running Pace Lab | BMR/TDEE, BMI, macro split, hydration, and race finish splits. |
+| Nutrition Lab | BMR, TDEE, BMI, macro split, hydration, race splits, plus a macro-based grocery list. |
 | Strength 1RM, Barbell Plates & Log | Estimate 1-rep max, load barbell plates per side, and log PR lifts. |
 | 90m Sleep Cycle & Caffeine Curve | Plan wake and bed times on 90-minute cycles and plot caffeine decay. |
 | V60 Coffee Ratio & Bakers Hydration | Scale pour-over bloom and pours by ratio, or compute sourdough hydration %. |
@@ -837,9 +896,9 @@ Offline-first toolbox for developers, students, and office work — 388 browser 
 
 | Tool | Description |
 | --- | --- |
-| Trip & Backpacking Gear Weight Planner | Track gear weight across categories with base vs worn subtotals and a checklist. |
-| Smart Packing List & World Plug/Voltage Guide | Packing checklists by trip length and climate, plus plug, voltage and emergency guide. |
+| Trip Packing | Packing checklists by trip and climate, gear weight planner, plug, voltage and emergency guide. |
 | Schengen 90/180 Rolling & Passport Check | Check Schengen 90/180-day rolling windows across trips, plus passport validity. |
+| Vehicle Plate Region Decoder | Read an Indonesian plate format and find the region of its area code |
 
 **Faith and culture**
 

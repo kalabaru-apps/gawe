@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
+import DOMPurify from 'dompurify'
 import { Marked } from 'marked'
 import { markedHighlight } from 'marked-highlight'
 import hljs from 'highlight.js'
@@ -302,7 +303,7 @@ export default function MarkdownEditor({ onOutput }: ToolProps) {
 
   function exportHtml() {
     if (!content) return
-    const body = marked.parse(content) as string
+    const body = DOMPurify.sanitize(marked.parse(content) as string)
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -356,7 +357,7 @@ export default function MarkdownEditor({ onOutput }: ToolProps) {
   // ── rendered HTML ─────────────────────────────────────────────────────────────
   const html = useMemo(() => {
     if (!content) return ''
-    return marked.parse(content) as string
+    return DOMPurify.sanitize(marked.parse(content) as string)
   }, [content])
 
   const activeFile = activeIdx !== null ? files[activeIdx] : null

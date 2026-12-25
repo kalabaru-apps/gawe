@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
@@ -68,7 +69,7 @@ export default function MarkdownConverter({ onOutput, initialState }: any) {
             right={
               <Pane label={t('dev.preview', 'Preview')}>
                 <div className="flex-1 overflow-auto p-4 prose prose-stone dark:prose-invert max-w-none">
-                  <div dangerouslySetInnerHTML={{ __html: html || `<p class="text-d-muted">${t('dev.preview_empty', 'Markdown preview appears here')}</p>` }} />
+                  <div dangerouslySetInnerHTML={{ __html: (html && DOMPurify.sanitize(html)) || `<p class="text-d-muted">${t('dev.preview_empty', 'Markdown preview appears here')}</p>` }} />
                 </div>
               </Pane>
             }

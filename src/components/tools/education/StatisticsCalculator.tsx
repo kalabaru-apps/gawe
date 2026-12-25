@@ -6,10 +6,13 @@
  * Paste data, live compute, copy results. No Calculate button.
  */
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import type { ToolProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
+import { useInlineText } from '@/lib/i18n/inline'
+import { statsSteps } from '@/lib/education/steps-stats.ts'
+import StepsPanel from './StepsPanel'
 import { Sheet, Page, Result, Column, Scroll, Region, Field, TextArea, Btn, Row, Notice, Empty, CopyBtn, Stat, Section } from '@/components/domain/kit'
 
 // ---------------------------------------------------------------------------
@@ -114,6 +117,7 @@ function fmt(n: number): string {
 
 export default function StatisticsCalculator({ onOutput, initialState }: ToolProps) {
   const { t } = useTranslation()
+  const tx = useInlineText()
   const [input, setInput] = useState<string>((initialState?.input as string) ?? '')
   const [copied, setCopied] = useState(false)
 
@@ -125,9 +129,11 @@ export default function StatisticsCalculator({ onOutput, initialState }: ToolPro
     return computeStats(values)
   }, [values])
 
+  const steps = useMemo(() => statsSteps(values, tx), [values, tx])
+
   // Fire analytics + onOutput when result changes
-  const prevResultRef = useState<StatsResult | null>(result)[0]
-  if (prevResultRef !== result && result) {
+  useEffect(() => {
+    if (!result) return
     analytics.buttonClick('statistics-calculator', 'calculate')
     onOutput(
       { values },
@@ -148,7 +154,8 @@ export default function StatisticsCalculator({ onOutput, initialState }: ToolPro
         iqr: result.iqr,
       }
     )
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result])
 
   const copyResults = useCallback(() => {
     if (!result) return
@@ -282,6 +289,11 @@ export default function StatisticsCalculator({ onOutput, initialState }: ToolPro
                 </div>
               </Page>
 
+              <Page className="mb-4">
+                <h2 className="font-serif text-lg font-semibold">{tx('Working', 'Cara hitung')}</h2>
+                <StepsPanel steps={steps} />
+              </Page>
+
               {/* Sorted values */}
               <Page>
                 <div className="flex items-center justify-between mb-3">
@@ -298,10 +310,9 @@ export default function StatisticsCalculator({ onOutput, initialState }: ToolPro
           )}
 
           {!result && !input && (
-            <Empty
-              title={t('stats.enter_numbers', 'Enter numbers')}
-              children={t('stats.results_appear', 'Statistics appear here as you type.')}
-            />
+            <Empty title={t('stats.enter_numbers', 'Enter numbers')}>
+              {t('stats.results_appear', 'Statistics appear here as you type.')}
+            </Empty>
           )}
 
           {!result && input && (

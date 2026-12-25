@@ -5,12 +5,16 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ToolProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { Scroll, Column, Page, Field, TextInput, Seg, Row, Notice, Section, CopyBtn } from '@/components/domain'
+import { useInlineText } from '@/lib/i18n/inline'
+import { fractionSteps } from '@/lib/education/steps-fraction.ts'
+import StepsPanel from './StepsPanel'
 import { parseFraction, fractionOp, type Fraction, type FractionOp } from '@/lib/toolkit'
 
 const fmt = (f: Fraction) => (f.den === 1 ? `${f.num}` : `${f.num}/${f.den}`)
 
 export default function FractionCalculator({ onOutput, initialState }: ToolProps) {
   const { t } = useTranslation()
+  const tx = useInlineText()
   const [a, setA] = useState((initialState?.a as string) ?? '1/2')
   const [b, setB] = useState((initialState?.b as string) ?? '3/4')
   const [op, setOp] = useState<FractionOp>((initialState?.op as FractionOp) ?? '+')
@@ -23,6 +27,10 @@ export default function FractionCalculator({ onOutput, initialState }: ToolProps
       return { result: null, error: (e as Error).message }
     }
   }, [a, b, op])
+
+  const steps = useMemo(() => {
+    try { return fractionSteps(parseFraction(a), op, parseFraction(b), tx) } catch { return [] }
+  }, [a, b, op, tx])
 
   const text = result ? fmt(result) : ''
   const decimal = result ? (result.num / result.den).toString() : ''
@@ -68,6 +76,7 @@ export default function FractionCalculator({ onOutput, initialState }: ToolProps
                 <Row label="Fraction" value={text} mono />
                 <Row label="Decimal" value={decimal} mono />
               </dl>
+              <StepsPanel steps={steps} />
             </Section>
           </Page>
         ) : null}

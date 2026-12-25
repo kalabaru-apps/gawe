@@ -6,10 +6,13 @@
  * Live solve as you type (no Calculate button), sensible defaults, keyboard friendly.
  */
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
 import type { ToolProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
+import { useInlineText } from '@/lib/i18n/inline'
+import { quadraticSteps } from '@/lib/education/steps-quadratic.ts'
+import StepsPanel from './StepsPanel'
 import { Sheet, Page, Result } from '@/components/domain/Paper'
 import { Column, Scroll, Region, Field, TextInput, Row, Notice, Empty, CopyBtn } from '@/components/domain/kit'
 
@@ -101,6 +104,7 @@ function buildEquation(a: number, b: number, c: number): string {
 
 export default function QuadraticSolver({ onOutput, initialState }: ToolProps) {
   const { t } = useTranslation()
+  const tx = useInlineText()
   const [a, setA] = useState<string>((initialState?.a as string) ?? '1')
   const [b, setB] = useState<string>((initialState?.b as string) ?? '-5')
   const [c, setC] = useState<string>((initialState?.c as string) ?? '6')
@@ -128,10 +132,12 @@ export default function QuadraticSolver({ onOutput, initialState }: ToolProps) {
   }, [result, a, b, c, onOutput])
 
   // Trigger onOutput when result changes (but not on initial mount)
-  const prevResultRef = useState<unknown>(result)[0]
-  if (prevResultRef !== result && result && !('error' in result)) {
-    handleChange()
-  }
+  useEffect(() => {
+    if (result && !('error' in result)) handleChange()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result])
+
+  const steps = useMemo(() => quadraticSteps(parseFloat(a), parseFloat(b), parseFloat(c), tx), [a, b, c, tx])
 
   const equation = buildEquation(parseFloat(a) || 0, parseFloat(b) || 0, parseFloat(c) || 0)
 
@@ -222,15 +228,15 @@ export default function QuadraticSolver({ onOutput, initialState }: ToolProps) {
                     ({fmt(-parseFloat(b) / (2 * parseFloat(a)))}, {fmt((4 * parseFloat(a) * parseFloat(c) - parseFloat(b) * parseFloat(b)) / (4 * parseFloat(a)))})
                   </p>
                 </div>
+                <StepsPanel steps={steps} />
               </Page>
             </>
           )}
 
           {!result && (
-            <Empty
-              title={t('poly.enter_coefficients', 'Enter coefficients')}
-              children={t('poly.results_appear', 'Results appear here as you type.')}
-            />
+            <Empty title={t('poly.enter_coefficients', 'Enter coefficients')}>
+              {t('poly.results_appear', 'Results appear here as you type.')}
+            </Empty>
           )}
         </Sheet>
       </Column>

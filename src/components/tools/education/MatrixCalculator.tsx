@@ -10,6 +10,9 @@ import { useState, useCallback, useMemo, useEffect } from 'react'
 import type { ToolProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { analytics } from '@/lib/analytics'
+import { useInlineText } from '@/lib/i18n/inline'
+import { matrixSteps } from '@/lib/education/steps-matrix.ts'
+import StepsPanel from './StepsPanel'
 import { Sheet, Page, Result, Column, Scroll, Region, Field, TextInput, Btn, Row, Notice, Empty, CopyBtn, Section, Select } from '@/components/domain/kit'
 
 // ---------------------------------------------------------------------------
@@ -112,6 +115,7 @@ function matrixToString(m: Matrix): string {
 
 export default function MatrixCalculator({ onOutput, initialState }: ToolProps) {
   const { t } = useTranslation()
+  const tx = useInlineText()
 
   const [operation, setOperation] = useState<Operation>(
     (initialState?.operation as Operation) ?? 'add'
@@ -303,6 +307,11 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
   }, [resMatrix, resScalar])
 
 
+  const steps = useMemo(() => {
+    if (err) return []
+    return matrixSteps(operation, matrixA, matrixB, tx)
+  }, [operation, matrixA, matrixB, err, tx])
+
   const resultRows = operation === 'transpose' ? aCols : aRows
   const resultCols = operation === 'transpose' ? aRows : operation === 'multiply' ? bCols : aCols
 
@@ -463,11 +472,12 @@ export default function MatrixCalculator({ onOutput, initialState }: ToolProps) 
           )}
 
           {!resMatrix && resScalar === null && !err && !singular && (
-            <Empty
-              title={t('matrix.enter_matrices', 'Enter matrices')}
-              children={t('matrix.results_appear', 'Result appears here as you type.')}
-            />
+            <Empty title={t('matrix.enter_matrices', 'Enter matrices')}>
+              {t('matrix.results_appear', 'Result appears here as you type.')}
+            </Empty>
           )}
+
+          {(resMatrix || resScalar !== null || singular) && <StepsPanel steps={steps} />}
         </Sheet>
       </Column>
     </Scroll>
