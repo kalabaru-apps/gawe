@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { PanelLeftClose, PanelLeftOpen, Search, Coffee } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { PanelLeftClose, PanelLeftOpen, Search, Coffee, Columns2, Package, Info } from 'lucide-react'
 import { LogoImage } from './LogoImage'
 import { cn } from '@/lib/utils'
 import { CATEGORIES, TOOLS, localizedCategory } from '@/config/tools'
@@ -14,6 +15,7 @@ import { SidebarItem } from './SidebarItem'
 import { ThemeToggle } from './ThemeToggle'
 import { LocaleToggle } from './LocaleToggle'
 import { useTranslation } from '@/lib/i18n'
+import { isSplitPath, splitTarget } from '@/lib/split-nav'
 import type { CategoryId } from '@/types'
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -27,6 +29,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   // The drawer on phones is always expanded; collapse is a desktop affordance.
   const collapsed = mounted ? prefs.sidebarCollapsed : false
   const favTools = TOOLS.filter((tool) => prefs.favorites.includes(tool.id))
+  const pathname = usePathname()
+  const router = useRouter()
+  const isSplit = isSplitPath(pathname)
+  const toggleSplit = () => {
+    router.push(splitTarget(pathname, window.location.search, TOOLS))
+    onNavigate?.()
+  }
+  const row = 'flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring'
+  const rowCollapsed = collapsed ? 'justify-center px-0 max-md:justify-start max-md:px-2' : ''
+  const label = collapsed ? 'hidden max-md:inline' : ''
 
   return (
     <aside
@@ -100,25 +112,33 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <div className="shrink-0 space-y-2 border-t border-border p-2">
-        <div className={cn('flex items-center gap-1', collapsed && 'flex-col max-md:flex-row')}>
+      <div className="shrink-0 border-t border-border p-2">
+        <div className={cn('mb-1 flex items-center gap-1 px-0.5', collapsed && 'flex-col max-md:flex-row')}>
           <ThemeToggle />
           <LocaleToggle />
-          <Link
-            href="/packs"
-            onClick={onNavigate}
-            className={cn('rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring', collapsed && 'hidden max-md:inline')}
-          >
-            {t('nav.packs')}
-          </Link>
-          <Link
-            href="/about"
-            onClick={onNavigate}
-            className={cn('ml-auto rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring', collapsed && 'hidden max-md:inline')}
-          >
-            {t('nav.about')}
-          </Link>
         </div>
+        <ul aria-label={t('nav.more', 'More')} className="space-y-0.5">
+          <li>
+            <button type="button" role="switch" aria-checked={isSplit} onClick={toggleSplit} title={t('nav.split')} className={cn(row, rowCollapsed, 'cursor-pointer')}>
+              <Columns2 className="h-4 w-4 shrink-0" aria-hidden />
+              <span className={cn('flex-1 text-left', label)}>{t('nav.split')}</span>
+              <span aria-hidden className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', isSplit ? 'bg-foreground' : 'bg-border', collapsed && 'hidden max-md:inline-block')}>
+                <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-background transition-all', isSplit ? 'left-[1.125rem]' : 'left-0.5')} />
+              </span>
+            </button>
+          </li>
+          <li className={cn('grid grid-cols-2 gap-0.5', collapsed && 'grid-cols-1 max-md:grid-cols-2')}>
+            <Link href="/packs" onClick={onNavigate} title={t('nav.packs')} className={cn(row, rowCollapsed)}>
+              <Package className="h-4 w-4 shrink-0" aria-hidden />
+              <span className={cn('truncate', label)}>{t('nav.packs')}</span>
+            </Link>
+            <Link href="/about" onClick={onNavigate} title={t('nav.about')} className={cn(row, rowCollapsed)}>
+              <Info className="h-4 w-4 shrink-0" aria-hidden />
+              <span className={cn('truncate', label)}>{t('nav.about')}</span>
+            </Link>
+          </li>
+        </ul>
+        <div className="h-2" />
         {SUPPORT_URL && (
           <a
             href={SUPPORT_URL}

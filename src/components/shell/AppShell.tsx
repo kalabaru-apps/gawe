@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Menu, Search } from 'lucide-react'
 import { ThemeProvider } from 'next-themes'
@@ -13,22 +13,52 @@ import { HistoryDrawer } from './HistoryDrawer'
 import { LogoImage } from './LogoImage'
 import { PasteFiles } from './PasteFiles'
 import { ServiceWorker } from './ServiceWorker'
+import { TOOLS } from '@/config/tools'
+import { splitTarget } from '@/lib/split-nav'
 import { useTranslation } from '@/lib/i18n'
 
 function Frame({ children }: { children: React.ReactNode }) {
   const [navOpen, setNavOpen] = useState(false)
   const pathname = usePathname()
+  const router = useRouter()
   const { setCommandPaletteOpen } = useAppStore()
   const { t } = useTranslation()
 
   // Close the drawer after navigating.
   useEffect(() => setNavOpen(false), [pathname])
+  // Ctrl+\ toggles split view from anywhere (same as the sidebar switch).
+  useEffect(() => {
+    const onSplitKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && !e.altKey && !e.metaKey && (e.key === '\\' || e.code === 'Backslash')) {
+        e.preventDefault()
+        router.push(splitTarget(window.location.pathname, window.location.search, TOOLS))
+      }
+    }
+    window.addEventListener('keydown', onSplitKey)
+    return () => window.removeEventListener('keydown', onSplitKey)
+  }, [router])
+
   useEffect(() => {
     if (!navOpen) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavOpen(false) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [navOpen])
+
+  // ?embed=1 renders only the tool, used by Split view panes (no app chrome, no navigation).
+  const embed = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get('embed') === '1',
+    () => false,
+  )
+  if (embed) {
+    return (
+      <div className="h-dvh overflow-auto bg-background">
+        <PasteFiles />
+        {children}
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background">

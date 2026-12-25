@@ -68,6 +68,15 @@ const toolMap: Partial<Record<CategoryId, Record<string, ToolLoader>>> = {
     'email-header-analyzer': () => import('@/components/tools/network/EmailHeaders'),
     'cors-cache': () => import('@/components/tools/network/CorsCache'),
     'user-agent': () => import('@/components/tools/network/UserAgent'),
+    'device-link': () => import('@/components/tools/network/DeviceLink'),
+    'robots-tester': () => import('@/components/tools/network/RobotsTester'),
+    'redirect-tracer': () => import('@/components/tools/network/RedirectTracer'),
+    'ratelimit-backoff': () => import('@/components/tools/network/RateLimit'),
+    'route-summary': () => import('@/components/tools/network/RouteSummary'),
+    'mtu-overhead': () => import('@/components/tools/network/MtuOverhead'),
+    'port-reference': () => import('@/components/tools/network/PortReference'),
+    'pcap-summary': () => import('@/components/tools/network/PcapSummary'),
+    'zone-check': () => import('@/components/tools/network/ZoneCheck'),
   },
   security: {
     'hash-generator': () => import('@/components/tools/crypto/HashGenerator'),
@@ -92,6 +101,7 @@ const toolMap: Partial<Record<CategoryId, Record<string, ToolLoader>>> = {
     'shamir': () => import('@/components/tools/security/Shamir'),
     'zero-width': () => import('@/components/tools/security/ZeroWidth'),
     'ssh-fingerprint': () => import('@/components/tools/security/SshFingerprint'),
+    'cert-chain': () => import('@/components/tools/security/CertChain'),
   },
   data: {
     'json-converter': () => import('@/components/tools/encoding/DataConverter'),

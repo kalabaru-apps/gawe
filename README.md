@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 413 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 423 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 
 ## Tools
 
-413 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+423 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Developer
 
@@ -82,6 +82,7 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 | --- | --- |
 | QR Code | Generate QR codes and read them via camera or image upload |
 | Styled QR Art Designer | Restyle QR codes with shapes, gradients and a centre badge, export SVG or PNG |
+| Device Link: send files to your devices | Send text and files straight between two of your devices, end-to-end encrypted. No servers. |
 
 **URLs and HTTP**
 
@@ -95,6 +96,8 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 | Bulk Redirect Rules Generator | Turn a from,to,status CSV into nginx, Apache, Netlify, Vercel and Cloudflare redirect rules |
 | CORS & Cache-Control Header Builder | Build CORS and Cache-Control headers for nginx, Express or raw HTTP. Flags invalid combinations. |
 | User-Agent & Device Inspector | Parse a User-Agent string into browser, engine, OS and device, and read your browser client hints. |
+| Redirect Chain Tracer | Lists each redirect hop from pasted headers: loops, HTTP to HTTPS steps, hop count. Never fetches. |
+| Rate-Limit Headers & Backoff Planner | Reads Retry-After and X-RateLimit headers, shows when to retry, and plans jittered backoff. |
 
 **SEO and social meta**
 
@@ -104,6 +107,7 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 | SEO Meta, Open Graph & Twitter Cards | Head tags for title, description, Open Graph and Twitter Card, with length checks and previews. |
 | robots.txt & sitemap.xml Generator | Builds robots.txt rules per crawler and sitemap.xml with XML escaping, then checks both. |
 | Schema.org JSON-LD Generator | Build a JSON-LD script tag for Organization, Person, Product, Article, FAQ; checks required fields |
+| Robots.txt Tester | Check if a URL path is allowed by robots.txt rules (RFC 9309). Fetches nothing. |
 
 **DNS and email**
 
@@ -111,6 +115,16 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 | --- | --- |
 | SPF, DKIM & DMARC Record Builder | Build and check SPF, DMARC and DKIM record text, with the 10-lookup SPF limit. No DNS lookups |
 | Email Header Analyzer | Read raw email headers: server hop trace with delays, SPF/DKIM/DMARC results, From vs Return-Path |
+| DNS Zone File Checker | Checks a BIND-style zone file for CNAME clashes, bad addresses, MX to CNAME and TXT length. |
+
+**IP and routing**
+
+| Tool | Description |
+| --- | --- |
+| Route Summarisation (CIDR Aggregation) | Merge IPv4 prefixes into the minimal exact CIDR cover and show extra addresses a summary would add. |
+| MTU & Tunnel Overhead Calculator | Inner MTU and TCP MSS after WireGuard, VXLAN, GRE, PPPoE or IPsec headers, with working. |
+| Port & Service Reference | Searchable list of well-known ports: service names and what they are usually used for. |
+| PCAP Packet Summary | Summarises a classic .pcap capture: packet count, time span, protocols and top flows. |
 
 ### Security and Crypto
 
@@ -155,6 +169,7 @@ Offline-first toolbox for developers, students, and office work — 413 browser 
 | X.509 Certificate & PEM Decoder | Decode a PEM certificate: subject, issuer, validity, names and SHA-256 fingerprint. |
 | JWK & PEM Key Converter | Convert RSA or EC keys between JWK (JSON) and PEM, public or private. |
 | SSH Fingerprint & known_hosts Inspector | Read an OpenSSH public key's type and SHA256 fingerprint, and list known_hosts entries. |
+| Certificate Chain Checker | Checks a PEM certificate bundle: expiry, CA flag, SHA-256, chain order and missing root. |
 
 ### Data and Spreadsheets
 
