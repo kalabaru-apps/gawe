@@ -14,7 +14,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
 
   const isNavigation = req.mode === 'navigate'
-  const isStatic = url.pathname.startsWith('/_next/') || /\.(png|jpe?g|svg|webp|ico|woff2?|json|css|js)$/.test(url.pathname)
+  const isStatic = url.pathname.startsWith('/_next/') || /\.(png|jpe?g|svg|webp|ico|woff2?|json|css|js|wasm)$/.test(url.pathname)
   if (!isNavigation && !isStatic) return
 
   event.respondWith((async () => {

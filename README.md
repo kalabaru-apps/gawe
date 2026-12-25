@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 423 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 388 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 423 browser 
 
 ## Tools
 
-423 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+388 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Developer
 
@@ -241,26 +241,7 @@ Offline-first toolbox for developers, students, and office work — 423 browser 
 | ATS Resume Builder | Single-column, ATS-safe resume with live preview, ATS check, print and .txt export. |
 | ATS Resume vs Job Description Matcher | Score resume keyword coverage, missing JD skills, section hygiene and measurable results. |
 | Cover Letter Builder & PDF Exporter | Draft cover letters in three tones and layouts with word count; print or save as PDF. |
-| Job Application Letter | Apply for a job with a short formal cover letter. |
-| Resignation Letter | Resign from your job with a last working day. |
-| Absence or Leave Notice | Tell school or work you cannot attend for some days. |
-| Leave Request Letter | Ask your employer for annual or special leave. |
-| Statement or Certificate Letter | Write a simple statement from an office or RT/RW. |
-| Personal Statement Letter | Sign a written statement of personal facts. |
-| General Request Letter | Ask an office or company for a service or approval. |
-| Invitation Letter | Invite people to a meeting, event, or celebration. |
-| Objection Letter | Object formally to a decision, fee, or notice. |
-| Consumer Complaint Letter | Complain to a seller or provider about a product or service. |
-| Public Information Request Letter | Ask a public body for information under the openness law. |
-| Information Refusal Objection | Appeal a refused or ignored public information request. |
-| Recommendation Letter | Write a recommendation for someone you know well. |
-| Lost Item Statement | Report lost documents or items for a replacement. |
-| Payment Relief Request | Ask a creditor for installments or a reduced payment. |
-| Deadline Extension Request | Ask for more time to submit or finish something. |
-| Scholarship Application Letter | Apply for a scholarship with your background and goals. |
-| Resignation Letter (English) | Formal resignation letter in English with a last working day. |
-| Complaint Letter (English) | Formal English complaint about a product or service. |
-| Reference Request (English) | Ask a former manager or teacher for a reference, in English. |
+| Letter Builder | Write any letter like in a word processor: pick a template, edit each paragraph, export DOCX or PDF. |
 
 **Forms and labels**
 
@@ -292,21 +273,6 @@ Offline-first toolbox for developers, students, and office work — 423 browser 
 
 | Tool | Description |
 | --- | --- |
-| Assignment Letter | Assign staff to a task or trip with purpose, dates and budget. |
-| Circular Letter | Internal circular to staff about a rule, change or instruction. |
-| Official Notice | Notice of an event, change or schedule for staff, clients or partners. |
-| Business Offer Letter | Price offer for products or services with tax note and validity date. |
-| Purchase Order | Order letter for goods or services with items, total, delivery and payment. |
-| Transmittal Cover Letter | Cover letter listing the documents you send, with count and purpose. |
-| Employment Certificate | Certificate confirming an employee's position, start date and status. |
-| Warning Letter 1 (SP 1) | First internal HR warning with violation, rule, validity and deadline. |
-| Warning Letter 2 (SP 2) | Second HR warning that refers to the first warning and sets a deadline. |
-| Warning Letter 3 (SP 3) | Final HR warning that refers to SP 2 and notes possible further action. |
-| Termination of Employment Letter | Employment termination letter with reason, last day and entitlements. |
-| Meeting Minutes | Minutes of a meeting: attendees, agenda, decisions and follow-up. |
-| Handover Minutes | Handover record of items or duties with condition, signed by both parties. |
-| Approval Letter | Formal approval of a request, with optional conditions and validity date. |
-| Rejection Letter | Polite decline of a request with reason and an optional alternative. |
 | Meeting Minutes & Action Items | Agenda, attendees, decisions and action items. Export DOCX or PDF. |
 | Proposal & Quote PDF Maker | Quote or proposal with items, discount, VAT toggle and terms. PDF or DOCX. |
 
@@ -409,6 +375,42 @@ Offline-first toolbox for developers, students, and office work — 423 browser 
 | Favicon & App Icon Pack | Make favicon.ico, PNGs, manifest and HTML tags from one image, as a ZIP. |
 | Circular Avatar Cropper | Frame a portrait in a circle with zoom and pan, then export a transparent PNG avatar |
 | Social Image Resizer with Safe Zones | Resize images to social post, story and card sizes with a safe-zone guide. Exports PNG, JPEG or ZIP. |
+
+### Audio and Video
+
+**Video**
+
+| Tool | Description |
+| --- | --- |
+| Video Converter (MP4, WebM) | Convert a video to MP4 or WebM and shrink its resolution. Runs in your browser. |
+| Video Compressor with Target Size | Shrink a video to a size you choose, such as for email or chat limits. |
+| Video Trimmer & Cropper | Cut a video to a start and end time and crop the frame, fast or precise. |
+| Video to GIF | Turn a clip of up to 20 seconds into an animated GIF with a quality palette. |
+| Media Inspector | See container, codecs, resolution, fps and bitrate of any video or audio file. |
+| Video Frame Grabber & Contact Sheet | Save still frames from a video, or build a timestamped contact sheet. |
+
+**Audio**
+
+| Tool | Description |
+| --- | --- |
+| Video to Audio Extractor | Pull the audio track out of a video as MP3, WAV, M4A or Opus. |
+| Audio Converter | Convert between MP3, WAV, OGG, M4A and FLAC with bitrate and sample rate options. |
+| Audio Trimmer & WAV Cutter | Cut part of an audio file on a waveform, add fades, save as WAV. |
+
+**Record**
+
+| Tool | Description |
+| --- | --- |
+| Screen & Tab Recorder | Record your screen, window or browser tab (with mic) and save as WebM. |
+| Voice Recorder | Record from your microphone with a level meter; save as WebM or WAV. |
+| Teleprompter | Scroll your script at a steady words-per-minute pace, with mirror and fullscreen. |
+
+**Subtitles**
+
+| Tool | Description |
+| --- | --- |
+| Subtitle Studio (SRT, VTT, LRC) | Edit, shift, retime, validate and convert SRT, WebVTT and LRC subtitles in your browser. |
+| YouTube Chapter & Timestamp Editor | Build YouTube chapters and check them against YouTube's chapter rules. |
 
 ### Design and Visual
 
@@ -643,26 +645,6 @@ Offline-first toolbox for developers, students, and office work — 423 browser 
 | Zakat Maal & Profesi Calculator | Zakat on wealth (maal) and monthly income (profesi): nisab 85 g gold, rate 2.5%. |
 
 ### Legal and Compliance
-
-**Letters and drafting**
-
-| Tool | Description |
-| --- | --- |
-| General power of attorney | Broad power of attorney to handle general affairs on your behalf. |
-| Special power of attorney | Power of attorney limited to one matter and the acts named in it. |
-| Power of attorney to collect documents | Lets someone collect your documents from an office on your behalf. |
-| Tax power of attorney | Authorizes a representative for tax filings and payments. Check current DJP forms. |
-| Vehicle power of attorney | Authorizes someone to handle a vehicle at Samsat or a dealer. |
-| Litigation power of attorney (advocate) | Checklist for an advocate's special power in a court case, with case details. |
-| Revocation of power of attorney | Ends an earlier power of attorney and asks for documents back. |
-| First formal warning (somasi) | First demand letter for an unmet obligation or an unpaid debt. |
-| Second formal warning (somasi) | Follow-up demand after the first warning was ignored. |
-| Final formal warning (somasi) | Last demand before court action, with the next legal step stated. |
-| Right of reply to a press article | Reply to a news article that misstates your facts, under the press law. |
-| Acknowledgment of debt | Written acknowledgment of a loan, with repayment terms and a due date. |
-| Simple sale and purchase (goods) | Simple sale of movable goods. Land and buildings need a PPAT deed instead. |
-| Engagement letter (advocate, ID) | Sets scope, fee basis and terms when an advocate takes on a client. |
-| Engagement letter (English) | English engagement letter: scope, fees, advance and client duties. |
 
 **Deadlines**
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   CommandDialog,
@@ -16,7 +16,7 @@ import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { analytics } from '@/lib/analytics'
 import { usePreferences } from '@/hooks/usePreferences'
-import { search, type SearchHit } from '@/lib/search'
+import { search } from '@/lib/search'
 import { buildSearchDocs } from '@/lib/search-index'
 import { detect } from '@/lib/detect'
 
@@ -35,18 +35,9 @@ export function CommandPalette() {
     [locale, prefs.favorites, prefs.recentTools],
   )
 
-  // cmdk calls the filter once per item; cache the ranking per query.
-  const cache = useRef<{ q: string; hits: Map<string, number> }>({ q: '', hits: new Map() })
   const detections = useMemo(() => (query.trim() ? detect(query) : []), [query])
-  const filter = (value: string, search_: string) => {
-    if (value.startsWith('detect:')) return detections.some((d) => d.toolId === value.slice(7)) ? 1 : 0
-    if (!search_.trim()) return 1
-    if (cache.current.q !== search_) {
-      const hits: SearchHit[] = search(search_, docs, 200)
-      cache.current = { q: search_, hits: new Map(hits.map((h) => [h.id, h.score])) }
-    }
-    return cache.current.hits.get(value) ?? 0
-  }
+  // ponytail: cmdk re-sorts by its own scoring; filtering is off and we render search() order directly.
+  const hits = useMemo(() => (query.trim() ? search(query, docs, 60) : []), [query, docs])
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -75,7 +66,7 @@ export function CommandPalette() {
   const typing = query.trim().length > 0
 
   return (
-    <CommandDialog open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} filter={filter}>
+    <CommandDialog open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} shouldFilter={false}>
       <CommandInput placeholder={t('nav.search')} value={query} onValueChange={setQuery} />
       <CommandList>
         <CommandEmpty>{locale === 'id' ? 'Alat tidak ditemukan.' : 'No tools found.'}</CommandEmpty>
@@ -96,7 +87,7 @@ export function CommandPalette() {
         )}
         {typing ? (
           <CommandGroup heading={locale === 'id' ? 'Hasil' : 'Results'}>
-            {TOOLS.map((tool) => {
+            {hits.map((h) => byId.get(h.id)).filter((x): x is NonNullable<typeof x> => !!x).map((tool) => {
               const cat = categories.find((c) => c.id === tool.category)!
               const localTool = localizedTool(tool, locale)
               return (

@@ -50,3 +50,6 @@ next-env.d.ts
 /public/swe-worker-*.js.map
 /docs/*
 .shots/
+
+# ffmpeg core copied at build time
+/public/ffmpeg/

@@ -2,6 +2,7 @@ import { CATEGORIES, TOOLS, localizedCategory } from '@/config/tools'
 import { categoryName, toolName, toolDescription } from '@/lib/i18n/catalog'
 import type { Locale } from '@/lib/i18n/catalog'
 import type { SearchDoc } from '@/lib/search'
+import { LETTER_TITLES } from '@/data/letter-titles'
 
 /**
  * Indonesian search terms for tools that Indonesian users look for by a different name.
@@ -89,7 +90,7 @@ export function buildSearchDocs(locale: Locale, favorites: string[], recents: st
     return {
       id: tool.id,
       names,
-      aliases: [...(tool.aliases?.en ?? []), ...(tool.aliases?.id ?? []), ...(ID_ALIASES[tool.id] ?? [])],
+      aliases: [...(tool.aliases?.en ?? []), ...(tool.aliases?.id ?? []), ...(ID_ALIASES[tool.id] ?? []), ...(tool.id === 'letter-builder' ? LETTER_TITLES.flatMap((t) => [t.en, t.idn]) : [])],
       keywords: tool.keywords,
       description: toolDescription(tool, locale) + ' ' + tool.description,
       groups: [category.label, categoryName(tool.category, 'en'), categoryName(tool.category, 'id'), ...shelf, ...(CATEGORY_TERMS[tool.category] ?? [])],
