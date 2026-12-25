@@ -5,6 +5,9 @@ import { COMMON_FIELDS, render, toPlainText, validate } from '../src/lib/letters
 import { LEGAL_LETTERS } from '../src/lib/letters/templates/legal.ts'
 
 // Article numbers we are sure of. Any other "Pasal N" in a source is treated as invented.
+// Checked 2026-12-25 against pasal.id (unofficial KUHPerdata translation, page status "Belum diperiksa"):
+// 1238 lalai by somasi, 1243 ganti rugi/bunga, 1320 four validity conditions, 1338 agreements bind as law,
+// 1457 and 1458 jual beli, 1754 pinjam-meminjam, 1792 pemberian kuasa. Official text not reached.
 const ALLOWED_PASAL = new Set(['1238', '1243', '1320', '1338', '1457', '1458', '1754', '1792'])
 const EXPECTED_IDS = [
   'surat-kuasa-umum', 'surat-kuasa-khusus', 'surat-kuasa-ambil-dokumen', 'surat-kuasa-pajak', 'surat-kuasa-kendaraan',

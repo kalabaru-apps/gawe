@@ -37,8 +37,9 @@ async function load(file: File): Promise<Loaded> {
   const data = rgbaOf(bmp, bmp.width, bmp.height)
   const s = fitSize(bmp.width, bmp.height, 200)
   const small = { ...s, data: rgbaOf(bmp, s.w, s.h) }
+  const w = bmp.width, h = bmp.height
   bmp.close()
-  return { name: file.name, url: URL.createObjectURL(file), w: bmp.width, h: bmp.height, data, small }
+  return { name: file.name, url: URL.createObjectURL(file), w, h, data, small }
 }
 
 function stripPng(swatches: Swatch[]): Promise<Blob | null> {

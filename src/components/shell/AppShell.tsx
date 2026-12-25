@@ -12,6 +12,7 @@ import { CommandPalette } from './CommandPalette'
 import { HistoryDrawer } from './HistoryDrawer'
 import { LogoImage } from './LogoImage'
 import { PasteFiles } from './PasteFiles'
+import { ServiceWorker } from './ServiceWorker'
 import { useTranslation } from '@/lib/i18n'
 
 function Frame({ children }: { children: React.ReactNode }) {
@@ -32,6 +33,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
       <PasteFiles />
+      <ServiceWorker />
       {/* Phone: slide-over navigation */}
       {navOpen && (
         <button

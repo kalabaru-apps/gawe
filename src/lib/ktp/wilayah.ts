@@ -1,4 +1,4 @@
-import wilayahData from '@/data/wilayah-indonesia.json'
+import { wilayahIndonesia } from '@/data/wilayah-indonesia'
 
 export interface KabKota {
   code: string
@@ -11,7 +11,12 @@ export interface Province {
   kabkota: KabKota[]
 }
 
-export const WILAYAH: Province[] = wilayahData as Province[]
+// Uppercase names, as printed on KTP cards. Source and date: src/data/wilayah-indonesia.ts.
+export const WILAYAH: Province[] = wilayahIndonesia.values.map((p) => ({
+  ...p,
+  provinceName: p.provinceName.toUpperCase(),
+  kabkota: p.kabkota.map((k) => ({ ...k, name: k.name.toUpperCase() })),
+}))
 
 export function randomProvince(): Province {
   return WILAYAH[Math.floor(Math.random() * WILAYAH.length)]

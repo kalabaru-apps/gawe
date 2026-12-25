@@ -35,8 +35,9 @@ async function decode(file: File): Promise<Pix> {
   const ctx = c.getContext('2d', { willReadFrequently: true })!
   ctx.drawImage(bmp, 0, 0)
   const data = ctx.getImageData(0, 0, bmp.width, bmp.height).data
+  const w = bmp.width, h = bmp.height // read before close(): width and height become 0 after close
   bmp.close()
-  return { w: bmp.width, h: bmp.height, data }
+  return { w, h, data }
 }
 
 export default function Stitcher({ onOutput }: ToolProps) {

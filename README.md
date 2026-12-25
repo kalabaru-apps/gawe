@@ -1,6 +1,6 @@
 # Gawe
 
-Offline-first toolbox for developers, students, and office work — 349 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
+Offline-first toolbox for developers, students, and office work — 413 browser tools, no sign-up, no server round-trip. Everything runs client-side; your data never leaves the browser (installable as a PWA, works without a network connection once loaded).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -10,7 +10,7 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 
 ## Tools
 
-349 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
+413 tools in 17 categories. Everything runs in the browser; the table below is generated from [`src/config/tools.ts`](./src/config/tools.ts).
 
 ### Developer
 
@@ -31,6 +31,13 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | Protobuf & Hex Inspector | Decode protobuf payloads from hex, Base64, or a file — with a synced hex dump and optional .proto schema |
 | KTP Mock Generator | Generate fake Indonesian KTP data with structurally valid NIKs for QA and staging tests |
 | JSONL / NDJSON Log Explorer | Open a JSONL or NDJSON log, filter lines, pick fields, and export JSON or CSV on your device. |
+| JSON to TypeScript, Zod, Go & More | Paste JSON, get TypeScript, Zod, Go, Rust, Python or Kotlin types. Optional fields are inferred. |
+| JSONPath, XPath & CSS Selector Tester | Test a JSONPath, XPath or CSS selector and list every match with its path. Nothing leaves the page. |
+| JSON Semantic Diff & RFC 6902 Patch | Compare two JSON documents by value; get an RFC 6902 patch and its inverse. Key order is ignored. |
+| JSON Tree & Node Viewer | Browse any JSON as a collapsible tree, search keys or values, and copy the JSON path of a node. |
+| HTML & SVG to React JSX or Vue | Convert HTML or SVG markup to React JSX or a Vue template. Event handlers are removed and listed. |
+| i18n Key Editor & ICU MessageFormat | Compare JSON locale files, find missing keys, check ICU plural and select syntax, export locales. |
+| SQL DDL to ER, Mermaid & TypeScript | Turn CREATE TABLE statements into a Mermaid ER diagram, TypeScript types and foreign keys. |
 
 **DevOps and config**
 
@@ -38,6 +45,10 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | --- | --- |
 | Cron Builder | Build and parse cron expressions with human-readable output |
 | Linux Permissions | Convert chmod octal modes to rwx notation and back, with a checkbox grid |
+| Log Parser & Timeline | Parse nginx, syslog and JSON logs into a per-minute timeline, with filters and top paths. |
+| Docker Run ↔ Compose & Dockerfile Linter | Convert docker run to compose YAML and back, and lint a Dockerfile for common problems. |
+| Env File Inspector & Secret Masker | Find duplicate and empty .env keys, mask secrets, export a masked copy and diff two files. |
+| Nginx & Caddy Config Generator | Builds an nginx server block and Caddyfile: HTTPS, redirect, proxy or static root, headers. |
 
 **API and HTTP**
 
@@ -46,6 +57,22 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | HTTP Reference | HTTP status codes and MIME types quick reference |
 | cURL to Code | Convert cURL commands to JavaScript fetch, Axios, Python, Go, and PHP code |
 | API Tester | Test HTTP endpoints and webhooks locally — method, headers, body, response viewer |
+| OpenAPI Inspector & TypeScript Types | Read an OpenAPI 3 spec, list operations, flag common problems, and write TypeScript schema types. |
+| HAR Waterfall & Audit | Waterfall, timings and audit flags for a HAR file. Runs in your browser only. |
+
+**Git and build**
+
+| Tool | Description |
+| --- | --- |
+| Git Conflict & 3-Way Merge Resolver | Resolve conflict hunks one by one, or run a 3-way merge of base, ours and theirs. |
+| .gitignore & LICENSE Generator | Build a .gitignore for common stacks and write an MIT or Apache-2.0 LICENSE file. |
+
+**Cheat sheets**
+
+| Tool | Description |
+| --- | --- |
+| Offline Cheat Sheet Hub | Searchable offline cheat sheets: git, regex, SQL, bash, HTTP codes, cron, Excel formulas. |
+| Code Snippet to Image | Turns a code snippet into a PNG with a window bar, line numbers and themes, at 1x or 2x. |
 
 ### Network and Sharing
 
@@ -62,12 +89,28 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | --- | --- |
 | Subnet Calculator | IPv4 network, broadcast, netmask, wildcard, and usable host range from CIDR or a netmask |
 | UTM Campaign URL Builder & Parser | Add utm_source, medium, campaign, term and content to a link, or parse one. Runs locally. |
+| URL Parser, Query Editor & Punycode | Parses a URL, edits query parameters, encodes text, converts hostnames to punycode, flags mistakes. |
+| CSP Builder & Audit | Build a Content-Security-Policy and flag unsafe-inline, unsafe-eval, wildcards and missing fallbacks |
+| HTTP Security Headers Grader | Paste response headers for an A to F grade on HSTS, CSP, framing, referrer and cookie flags |
+| Bulk Redirect Rules Generator | Turn a from,to,status CSV into nginx, Apache, Netlify, Vercel and Cloudflare redirect rules |
+| CORS & Cache-Control Header Builder | Build CORS and Cache-Control headers for nginx, Express or raw HTTP. Flags invalid combinations. |
+| User-Agent & Device Inspector | Parse a User-Agent string into browser, engine, OS and device, and read your browser client hints. |
 
 **SEO and social meta**
 
 | Tool | Description |
 | --- | --- |
 | OG Card & Banner Generator | Compose social share cards with 6 templates, light or dark theme, a custom logo, and PNG or SVG export |
+| SEO Meta, Open Graph & Twitter Cards | Head tags for title, description, Open Graph and Twitter Card, with length checks and previews. |
+| robots.txt & sitemap.xml Generator | Builds robots.txt rules per crawler and sitemap.xml with XML escaping, then checks both. |
+| Schema.org JSON-LD Generator | Build a JSON-LD script tag for Organization, Person, Product, Article, FAQ; checks required fields |
+
+**DNS and email**
+
+| Tool | Description |
+| --- | --- |
+| SPF, DKIM & DMARC Record Builder | Build and check SPF, DMARC and DKIM record text, with the 10-lookup SPF limit. No DNS lookups |
+| Email Header Analyzer | Read raw email headers: server hop trace with delays, SPF/DKIM/DMARC results, From vs Return-Path |
 
 ### Security and Crypto
 
@@ -79,6 +122,8 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | JWT Decoder | Decode and inspect JWT tokens : header, payload, expiry |
 | UUID / ULID Generator | Generate UUIDs (v1, v4, v5) and ULIDs |
 | Duplicate File Finder | Find byte-identical files by size, then SHA-256 hash. Reports only, never deletes anything. |
+| File Checksum Verifier | Hash a file (SHA-1 to SHA-512) in your browser and compare it with a published checksum. |
+| HMAC & Webhook Signature Verifier | Compute HMAC-SHA-256 or SHA-512 and verify webhook signatures in the browser. |
 
 **Passwords and vault**
 
@@ -89,6 +134,10 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | AES Encrypt/Decrypt | Encrypt and decrypt text with AES |
 | TOTP / 2FA Generator | Generate time-based one-time passwords for 2FA for testing and app development purposes. |
 | Encrypted Local Vault | Passwords and notes sealed with AES-256-GCM under your passphrase; locks after 5 idle minutes. |
+| Password Strength & Entropy Analyzer | Estimate password entropy, common-password and pattern weaknesses, and crack time. Nothing is sent. |
+| Local File Encryptor & Decryptor | Encrypt any file with AES-256-GCM and a passphrase into a .gawe file, all on this device. |
+| Encrypted Note Link | Write a note and get a link that holds the encrypted note. The key stays in the URL fragment. |
+| Shamir Secret Sharing (M-of-N) | Split a text secret into N shares; any M rebuild it. Runs in your browser. |
 
 **Privacy and PII**
 
@@ -96,6 +145,16 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | --- | --- |
 | PII Scrubber for Text, Logs & Data | Find emails, phones, NIK, NPWP, card numbers, IPs and IBAN in text. Redact, mask or pseudonymize. |
 | Office Document Metadata Cleaner | Remove author, edit history, comments and hidden text from Word, Excel and PowerPoint files. |
+| Zero-Width & Homoglyph Detector | Find zero-width and bidi characters and mixed-script lookalike words in text. |
+
+**Keys and certs**
+
+| Tool | Description |
+| --- | --- |
+| RSA, ECDSA & Ed25519 Key Generator | Generate RSA-PSS, ECDSA or Ed25519 keys, export PEM, and sign and verify text. |
+| X.509 Certificate & PEM Decoder | Decode a PEM certificate: subject, issuer, validity, names and SHA-256 fingerprint. |
+| JWK & PEM Key Converter | Convert RSA or EC keys between JWK (JSON) and PEM, public or private. |
+| SSH Fingerprint & known_hosts Inspector | Read an OpenSSH public key's type and SHA256 fingerprint, and list known_hosts entries. |
 
 ### Data and Spreadsheets
 
@@ -363,6 +422,8 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | Flowchart & Diagrammer | Drag shapes, connect with elbow or straight arrows, auto-layout, export SVG/PNG/JSON. |
 | Floor Plan & Room Planner | Draw walls to scale, add doors, windows, furniture, read room areas in m2 or ft2. |
 | Isometric & Perspective Sketch | Shaded isometric boxes, axis-snapped pen, one- and two-point perspective guides. |
+| SVG Path Visualizer & Transformer | Parse an SVG path d attribute, see anchors and handles, then move, scale, rotate or flip it. |
+| Icon Finder | Search over 1,700 lucide icons offline; copy the name, import line, JSX or SVG. |
 
 **Generative**
 
@@ -378,6 +439,7 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | String Art Weaver | Turn a photo or template into a nail-and-thread plan with a pin list. |
 | Ebru Marbling Studio | Drop ink, rake it with a comb or swirl it; export PNG or SVG. |
 | Flipbook GIF Animator | Draw frame by frame with onion skin; export GIF, spritesheet or ZIP. |
+| Seamless Pattern Maker | Make a seamless repeat tile in six styles with colours and rotation; export SVG or PNG. |
 
 **Print**
 
@@ -397,6 +459,11 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | Color Palette | Color wheel, palette generator, and harmony explorer |
 | Color Ramp & Design Tokens | Generate a 50–900 shade scale from one color and export CSS variables, Tailwind v4 theme, or DTCG JSON |
 | Type Scale & Font Pairing Lab | Modular type scale and system-font pairings, exported as CSS, Tailwind v4 or JSON. |
+| Design Token Studio (W3C DTCG) | Edit W3C DTCG design tokens, check aliases and modes, export CSS, Tailwind, SCSS or Android. |
+| OKLCH Colour Lab | Pick an OKLCH colour, check sRGB and Display-P3 gamut, build a 50 to 950 ramp and CSS snippets. |
+| Dark Mode Palette Mapper | Map a light palette to dark colours that meet a WCAG contrast target, then export CSS. |
+| Spacing, Grid & Breakpoint Planner | Plan a spacing scale, 12-column grid overlay and breakpoints; export CSS variables or Tailwind. |
+| Type & Fluid Space Lab | Compute exact clamp() font and space sizes between two viewports, with line length checks. |
 
 **Assets and brand**
 
@@ -404,18 +471,40 @@ Offline-first toolbox for developers, students, and office work — 349 browser 
 | --- | --- |
 | Screenshot Frame & Mockup | Pad a screenshot with a gradient background, rounded corners, and shadow, then export PNG |
 | Font Inspector & Subsetter | Preview, inspect and subset TTF/OTF/WOFF fonts, with @font-face CSS output |
+| Multi-Platform Asset Exporter | Export one SVG or PNG as iOS, Android and web icon sizes in one ZIP. |
+| Motion Spring Lab | Tune a spring and copy CSS linear(), Framer Motion and SwiftUI values. |
+| Mood Board & Style Tile | Arrange images, extract a palette and a font block into a PNG style tile. |
+| Brand Guidelines Sheet | Build a short A4 PDF: logo clear space, minimum size, colours, fonts, do and don'ts. |
 
 **Accessibility and QA**
 
 | Tool | Description |
 | --- | --- |
 | Colorblind & Contrast Auditor | WCAG contrast matrix and colour-blindness simulation for palettes and images. |
+| WCAG 2.2 AA Audit Checklist & Report | Mark WCAG 2.2 A and AA criteria pass, fail or N/A, with notes, screenshots, PDF and CSV export. |
+| Heuristic Evaluation Workbench | Log usability findings against Nielsen's 10 heuristics, score 0 to 4, print a report. |
+| Pixel Ruler & Redline Spec | Calibrate a screenshot, measure distances, add redlines, export annotated PNG and spec table. |
 
 **Flows and prototypes**
 
 | Tool | Description |
 | --- | --- |
 | Lo-Fi Wireframe Builder | Stack page blocks into a grayscale sketch; export SVG, PNG or HTML skeleton |
+| Hotspot Prototype Maker | Draw link boxes on PNG or JPG screens, play them, and export one offline HTML file. |
+| User Flow & Sitemap Builder | Map screens and links as a layered flow or sitemap tree; export SVG, PNG, OPML. |
+
+**Research**
+
+| Tool | Description |
+| --- | --- |
+| Journey & Empathy Map Builder | Stages, actions, thoughts, emotion curve, pain points, opportunities. Save JSON, export CSV or PNG. |
+| Persona Builder | Fictional persona card with goals, frustrations, behaviours and quotes. Print, PDF or JSON. |
+| UX Metrics Calculator | SUS, NPS, CSAT, CES, task success with Wilson 95% interval, time on task, Fitts and Hick. |
+| Prioritization Lab (RICE, ICE, Kano) | Backlog scoring with RICE and ICE, MoSCoW and Kano tags, sort and CSV export. |
+| Card Sorting Lab | Sort labels into groups, import sessions, and cluster which cards people pair together. |
+| Survey Builder & Analyzer | Build a survey, preview it, import response CSV and read bars, SUS and NPS. |
+| Usability Session Notes | Timestamped observations with tags, a quote bank and Markdown or CSV export per participant. |
+| Affinity Wall | Sticky notes to group research findings by theme, then export a picture or a Markdown outline. |
 
 ### Education and Science
 

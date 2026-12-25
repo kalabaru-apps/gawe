@@ -105,6 +105,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <ThemeToggle />
           <LocaleToggle />
           <Link
+            href="/packs"
+            onClick={onNavigate}
+            className={cn('rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring', collapsed && 'hidden max-md:inline')}
+          >
+            {t('nav.packs')}
+          </Link>
+          <Link
             href="/about"
             onClick={onNavigate}
             className={cn('ml-auto rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring', collapsed && 'hidden max-md:inline')}

@@ -28,8 +28,8 @@ export const data: DataFile<SheetPreset[]> = {
   asOf: '2026-12-25',
   status: 'draft',
   sources: [
-    { title: 'Avery L7160 template (63.5 x 38.1 mm, 3 x 7 on A4)', note: 'margins and gaps: confirm with test page' },
-    { title: 'Avery L7163 template (99.1 x 38.1 mm, 2 x 7 on A4)', note: 'margins and gaps: confirm with test page' },
+    { title: 'Avery L7160 template (63.5 x 38.1 mm, 3 x 7 on A4)', note: 'Avery page returned 404, not confirmed. Grid and label size agree across third-party sites; top 15.15 mm, left 7.2 to 7.5 mm, pitch 66 mm. Draft: user must confirm on test page' },
+    { title: 'Avery L7163 template (99.1 x 38.1 mm, 2 x 7 on A4)', note: 'Avery page returned 404, not confirmed. One third-party source: top 15.2 mm, side 4.7 mm, pitch 101.6 mm. Draft: user must confirm on test page' },
     { title: 'DL envelope 220 x 110 mm (common size)', note: 'address block position is an editable starting point' },
   ],
   values: [

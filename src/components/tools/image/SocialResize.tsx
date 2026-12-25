@@ -238,7 +238,7 @@ export default function SocialResize({ onOutput, initialState }: ToolProps) {
                   <div aria-hidden className="pointer-events-none absolute border-2 border-dashed border-d-accent"
                     style={{
                       left: `${preview.safe.x * 100}%`, right: `${preview.safe.x * 100}%`,
-                      top: `${preview.safe.y * 100}%`, bottom: `${preview.safe.y * 100}%`,
+                      top: `${preview.safe.y * 100}%`, bottom: `${(preview.safe.bottom ?? preview.safe.y) * 100}%`,
                     }} />
                 )}
               </div>

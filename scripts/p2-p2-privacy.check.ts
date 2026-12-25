@@ -38,8 +38,19 @@ async function main() {
   assert.deepEqual(detect('ip 192.168.1.10 ok', YEAR).map((h) => h.kind), ['ipv4'])
   assert.deepEqual(detect('GB82 WEST 1234 5698 7654 32 end', YEAR).map((h) => h.kind), ['iban'])
   assert.deepEqual(detect('NPWP 01.234.567.8-901.000 kantor', YEAR).map((h) => h.kind), ['npwp'])
-  // IMEI uses Luhn too, so a 15-digit IMEI is reported as card (over-redaction, documented in report).
-  assert.deepEqual(detect('imei 490154203237518 saja', YEAR).map((h) => h.kind), ['card'])
+  // 15-digit runs are IMEI candidates, not CARD, even when Luhn valid (490154203237518 is Luhn valid).
+  assert.equal(luhn('490154203237518'), true)
+  assert.deepEqual(detect('imei 490154203237518 saja', YEAR), [])
+  // Card length bounds with Luhn-valid numbers: 13 and 19 digits are CARD, 12 and 20 are not.
+  assert.deepEqual(detect('kartu 4222222222222 ok', YEAR).map((h) => h.kind), ['card'])
+  assert.deepEqual(detect('kartu 4539000000000000003 ok', YEAR).map((h) => h.kind), ['card'])
+  assert.deepEqual(detect('kartu 453900000002 ok', YEAR), [])
+  assert.deepEqual(detect('kartu 45390000000000000002 ok', YEAR), [])
+  // A Luhn-valid 16-digit NIK is NIK, never CARD. 3171010101010003 is a valid NIK and Luhn valid.
+  assert.equal(luhn('3171010101010003'), true)
+  assert.deepEqual(detect('NIK 3171010101010003 ok', YEAR).map((h) => h.kind), ['nik'])
+  // Luhn-valid 16-digit card that is not a valid NIK stays CARD.
+  assert.deepEqual(detect('kartu 4539148803436467 ok', YEAR).map((h) => h.kind), ['card'])
   assert.equal(phoneKind('6281234567890', true), 'phone-id')
   assert.equal(phoneKind('08123456789', false), 'phone-id')
   assert.equal(phoneKind('14155550123', true), 'phone-intl')

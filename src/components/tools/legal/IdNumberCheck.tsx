@@ -4,10 +4,12 @@ import { useMemo, useState } from 'react'
 import { Scroll, Column, Field, TextInput, Chip, Notice, Row, Section } from '@/components/domain/kit'
 import { useInlineText } from '@/lib/i18n/inline'
 import { parseNik, parseNpwp, type NikErr } from '@/lib/legal/nik'
-import wilayah from '@/data/wilayah-indonesia.json'
+import { wilayahIndonesia, type Province } from '@/data/wilayah-indonesia'
+import { DataStamp } from '@/components/domain/DataStamp'
+import type { DataFile } from '@/lib/data'
 
-// Kemendagri region codes bundled with the app. Newer pemekaran (new regions) may be missing.
-const REGIONS = wilayah as { provinceCode: string; provinceName: string; kabkota: { code: string; name: string }[] }[]
+// Kemendagri region codes bundled with the app (38 provinces, see the data stamp).
+const REGIONS: Province[] = wilayahIndonesia.values
 const TODAY_YEAR = new Date().getUTCFullYear()
 
 function regionName(regencyCode: string): string | null {
@@ -84,6 +86,7 @@ export default function IdNumberCheck() {
               </Section>
             )}
             {!nikRes && !npwpRes && <Notice>{tx('Enter a NIK or NPWP, or use an example.', 'Masukkan NIK atau NPWP, atau pakai contoh.')}</Notice>}
+            <DataStamp data={wilayahIndonesia as unknown as DataFile<unknown>} />
             <Notice tone="info">{tx('Guide, not legal advice. Format checks do not prove that a number is registered.', 'Panduan, bukan nasihat hukum. Cek format tidak membuktikan nomor terdaftar.')}</Notice>
           </div>
         </div>

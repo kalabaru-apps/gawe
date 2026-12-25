@@ -74,7 +74,8 @@ export function detect(text: string, todayYear: number): Hit[] {
     if (!hasPlus && digits.length === 16 && parseNik(digits, todayYear).ok) kind = 'nik'
     else if (ctx.includes('npwp') && (digits.length === 15 || digits.length === 16)) kind = 'npwp'
     else kind = phoneKind(digits, hasPlus)
-    if (!kind && digits.length >= 13 && digits.length <= 19 && luhn(digits)) kind = 'card'
+    // Card: 13 to 19 digits, Luhn valid, not already a NIK. 15 digits are IMEI candidates and never CARD.
+    if (!kind && digits.length >= 13 && digits.length <= 19 && digits.length !== 15 && luhn(digits)) kind = 'card'
     if (kind) add(kind, m as RegExpExecArray)
   }
   // Higher priority wins on overlap (an email containing digits is not also a phone).
